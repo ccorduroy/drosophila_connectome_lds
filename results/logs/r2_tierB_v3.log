@@ -1,0 +1,72 @@
+
+started 2026-11-30 11:01:53: run_r2.py --npz data_processed/fly_ito36.npz --protocol v3 --workers 6
+R2 tier B, protocol v3: 20 flies, m = [30, 60, 120, 250, 500, 1000], test = last 30% of transitions; models M0 3, M1 6, M2 12, M3 24, M4 24, M5 24 configs (185 distinct fits per fly and m); shuffles 20; EM <= 300 it; workers 6; unscored (m reaches the test part): ['2018-10-20_1 m=1000']
+  fits: 22015 fits, 0 cached, 22015 to run
+    1100/22015 done, 26.9 min elapsed, ~511 min left
+    2200/22015 done, 52.0 min elapsed, ~468 min left
+    3300/22015 done, 75.0 min elapsed, ~425 min left
+    4400/22015 done, 90.3 min elapsed, ~362 min left
+    5500/22015 done, 104.3 min elapsed, ~313 min left
+    6600/22015 done, 118.2 min elapsed, ~276 min left
+    7700/22015 done, 129.3 min elapsed, ~240 min left
+    8800/22015 done, 136.7 min elapsed, ~205 min left
+    9900/22015 done, 144.5 min elapsed, ~177 min left
+    11000/22015 done, 151.8 min elapsed, ~152 min left
+    12100/22015 done, 156.4 min elapsed, ~128 min left
+    13200/22015 done, 161.5 min elapsed, ~108 min left
+    14300/22015 done, 166.4 min elapsed, ~90 min left
+    15400/22015 done, 170.3 min elapsed, ~73 min left
+    16500/22015 done, 173.8 min elapsed, ~58 min left
+    17600/22015 done, 177.6 min elapsed, ~45 min left
+    18700/22015 done, 180.9 min elapsed, ~32 min left
+    19800/22015 done, 183.4 min elapsed, ~21 min left
+    20900/22015 done, 185.9 min elapsed, ~10 min left
+    22000/22015 done, 188.3 min elapsed, ~0 min left
+    22015/22015 done, 188.3 min elapsed, ~0 min left
+
+R2 learning curve (complete), median one-step R^2 over flies:
+      m       M0       M1       M2       M3       M4       M5      B3m   n
+     30   0.1471   0.1471   0.1558   0.1558   0.1558   0.1558   0.1351   20
+     60   0.1813   0.1877   0.2050   0.2050   0.2050   0.2050   0.1791   20
+    120   0.2159   0.2306   0.2478   0.2488   0.2478   0.2501   0.2109   20
+    250   0.2685   0.2887   0.2890   0.2893   0.2890   0.2879   0.2554   20
+    500   0.3069   0.2952   0.2987   0.3003   0.2987   0.2950   0.2885   20
+   1000   0.3220   0.3252   0.3249   0.3245   0.3248   0.3250   0.3088   19
+
+Secondary tests per m (uncorrected; H4 = M3 - M0):
+   m =   30  M3-M0: median +0.0035 [-0.0019, +0.0087], p 0.23, n 20
+   m =   30  M3-M1: median +0.0035 [-0.0019, +0.0087], p 0.23, n 20
+   m =   30  M3-M2: median +0.0000 [+0.0000, +0.0000], p 0.32, n 20
+   m =   30  M3-M4: median +0.0000 [-0.0000, +0.0000], p 0.056, n 20
+   m =   30  M3-M5: median +0.0000 [+0.0000, +0.0000], p 0.32, n 20
+   m =   60  M3-M0: median +0.0113 [+0.0075, +0.0252], p 4.8e-05, n 20  (meets rule)
+   m =   60  M3-M1: median +0.0074 [+0.0043, +0.0157], p 0.001, n 20
+   m =   60  M3-M2: median +0.0000 [+0.0000, +0.0000], p 1, n 20
+   m =   60  M3-M4: median +0.0000 [-0.0000, +0.0000], p 1, n 20
+   m =   60  M3-M5: median +0.0000 [+0.0000, +0.0000], p 0.32, n 20
+   m =  120  M3-M0: median +0.0282 [+0.0196, +0.0374], p 5.7e-06, n 20  (meets rule)
+   m =  120  M3-M1: median +0.0059 [+0.0012, +0.0127], p 0.024, n 20
+   m =  120  M3-M2: median +0.0011 [-0.0002, +0.0027], p 0.12, n 20
+   m =  120  M3-M4: median +0.0011 [-0.0002, +0.0027], p 0.12, n 20
+   m =  120  M3-M5: median -0.0007 [-0.0023, +0.0016], p 0.52, n 20
+   m =  250  M3-M0: median +0.0155 [+0.0100, +0.0278], p 3.6e-05, n 20  (meets rule)
+   m =  250  M3-M1: median +0.0049 [+0.0015, +0.0094], p 0.0056, n 20
+   m =  250  M3-M2: median +0.0008 [+0.0004, +0.0028], p 0.0042, n 20
+   m =  250  M3-M4: median +0.0008 [+0.0004, +0.0028], p 0.0042, n 20
+   m =  250  M3-M5: median -0.0006 [-0.0012, +0.0016], p 1, n 20
+   m =  500  M3-M0: median -0.0025 [-0.0083, -0.0005], p 0.036, n 20
+   m =  500  M3-M1: median -0.0021 [-0.0058, +0.0007], p 0.15, n 20
+   m =  500  M3-M2: median -0.0012 [-0.0057, +0.0004], p 0.11, n 20
+   m =  500  M3-M4: median -0.0012 [-0.0057, +0.0004], p 0.11, n 20
+   m =  500  M3-M5: median -0.0013 [-0.0033, -0.0003], p 0.03, n 20
+   m = 1000  M3-M0: median +0.0028 [+0.0017, +0.0046], p 0.00027, n 19
+   m = 1000  M3-M1: median +0.0002 [-0.0004, +0.0006], p 0.74, n 19
+   m = 1000  M3-M2: median +0.0000 [-0.0005, +0.0005], p 0.91, n 19
+   m = 1000  M3-M4: median -0.0001 [-0.0004, +0.0004], p 0.95, n 19
+   m = 1000  M3-M5: median -0.0003 [-0.0032, -0.0000], p 0.055, n 19
+
+   fits 22015: 13756 hit the 300-iteration cap; rho(A) max 1.244 (470 >= 1, shrunk)
+wall time this invocation 188.3 min
+results -> results/r2_tierB_v3.json
+
+exit 0 after 3.14 h at 2026-11-30 14:10:24
