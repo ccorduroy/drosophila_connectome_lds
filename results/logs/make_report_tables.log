@@ -1,0 +1,12 @@
+  r3_scores.csv: 1020 rows
+  r1_scores.csv: 3400 rows
+  r2_scores.csv: 833 rows
+  tests.csv: 83 rows
+  filtered_vs_smoothed.csv: 78 rows
+  dropfly.csv: 123 rows
+  cellcount.csv: skipped (A4 run not complete)
+  summary.json
+lowest-3 B3 flies (excluding 2017-10-26_1): {'2017-11-16_1': 0.152, '2018-10-19_1': 0.168, '2017-10-30_1': 0.171}
+  R3 verdicts, all 20: H1 25%: S; H2 25%: S; H1 50%: S; H2 50%: S; H1 75%: S; H2 75%: -; H3 (75% - 25%): -; secondary: M3 - M5 25%: sec; secondary: M3 - M5 50%: sec; secondary: M3 - M5 75%: sec
+  R3 verdicts, drop 2017-10-26_1: H1 25%: S; H2 25%: S; H1 50%: S; H2 50%: S; H1 75%: S; H2 75%: -; H3 (75% - 25%): -; secondary: M3 - M5 25%: sec; secondary: M3 - M5 50%: sec; secondary: M3 - M5 75%: sec
+  R3 verdicts, drop 2017-10-26_1 + 3 lowest B3 R2 (2017-11-16_1, 2018-10-19_1, 2017-10-30_1): H1 25%: S; H2 25%: S; H1 50%: S; H2 50%: S; H1 75%: S; H2 75%: -; H3 (75% - 25%): -; secondary: M3 - M5 25%: sec; secondary: M3 - M5 50%: sec; secondary: M3 - M5 75%: sec

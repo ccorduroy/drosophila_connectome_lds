@@ -1,0 +1,84 @@
+regime,analysis,test,comparison,fraction_or_m,n_flies,median,hodges_lehmann,ci95_lo,ci95_hi,p_raw,p_holm,verdict
+R3,primary,H1 25%,M3-M1,,20,0.632998,0.627098,0.58354,0.66222,1.9073486328125e-06,1.33514404296875e-05,supported
+R3,primary,H2 25%,M3-M4,,20,0.02936,0.030357,0.027041,0.034307,1.9073486328125e-06,1.33514404296875e-05,supported
+R3,primary,H2 25%,M3-M2,,20,0.02951,0.029767,0.026269,0.033631,1.9073486328125e-06,1.33514404296875e-05,supported
+R3,primary,H1 50%,M3-M1,,20,0.577461,0.568797,0.536802,0.598704,1.9073486328125e-06,1.33514404296875e-05,supported
+R3,primary,H2 50%,M3-M4,,20,0.026066,0.026306,0.023845,0.028547,1.9073486328125e-06,1.33514404296875e-05,supported
+R3,primary,H2 50%,M3-M2,,20,0.025184,0.02565,0.023452,0.028164,1.9073486328125e-06,1.33514404296875e-05,supported
+R3,primary,H1 75%,M3-M1,,20,0.533293,0.53036,0.493369,0.562254,1.9073486328125e-06,1.33514404296875e-05,supported
+R3,primary,H2 75%,M3-M4,,20,0.018796,0.018677,0.016719,0.02064,1.9073486328125e-06,1.33514404296875e-05,not supported
+R3,primary,H2 75%,M3-M2,,20,0.018052,0.018137,0.016109,0.020223,1.9073486328125e-06,1.33514404296875e-05,not supported
+R3,primary,H3 (75% - 25%),gap75-gap25,,20,-0.010924,-0.011844,-0.014463,-0.009244,1.9073486328125e-06,1.33514404296875e-05,not supported
+R3,secondary,secondary: M3 - M5 25%,M3-M5,,20,-0.018813,-0.020726,-0.02759,-0.013886,1.9073486328125e-06,,secondary
+R3,secondary,secondary: M3 - M5 50%,M3-M5,,20,-0.013246,-0.015724,-0.020486,-0.010132,3.814697265625e-06,,secondary
+R3,secondary,secondary: M3 - M5 75%,M3-M5,,20,-0.008675,-0.009299,-0.014292,-0.003889,0.001209259033203125,,secondary
+R1 leave-one-fly-out,secondary,T1,M3-M0,,20,0.0,-6.2e-05,-0.000901,0.0,0.21322298815094953,,null
+R1 leave-one-fly-out,secondary,T1,M3-M1,,20,0.0,0.0,0.0,0.0,1.0,,null
+R1 leave-one-fly-out,secondary,T1,M3-M2,,20,0.0,0.0,0.0,0.0,1.0,,null
+R1 leave-one-fly-out,secondary,T1,M3-M4,,20,0.0,0.0,-0.0,0.0,1.0,,null
+R1 leave-one-fly-out,secondary,T1,M3-M5,,20,0.0,0.0,0.0,0.0,1.0,,null
+R1 leave-one-fly-out,secondary,T2_smooth|0.25,M3-M0,0.25,20,0.0,0.0,-0.000206,0.000549,0.7670968684102772,,null
+R1 leave-one-fly-out,secondary,T2_smooth|0.25,M3-M1,0.25,20,0.0,0.0,-0.000216,0.000303,0.6784023758521882,,null
+R1 leave-one-fly-out,secondary,T2_smooth|0.25,M3-M2,0.25,20,0.0,0.0,-0.000148,0.0,0.6784023758521882,,null
+R1 leave-one-fly-out,secondary,T2_smooth|0.25,M3-M4,0.25,20,0.0,0.0,-0.000148,0.0,0.6944398006355911,,null
+R1 leave-one-fly-out,secondary,T2_smooth|0.25,M3-M5,0.25,20,0.0,-7.4e-05,-0.000585,0.00036,0.4955208830566151,,null
+R1 leave-one-fly-out,secondary,T2_smooth|0.5,M3-M0,0.5,20,0.0,0.0,-0.000821,0.0,0.06788915486182899,,null
+R1 leave-one-fly-out,secondary,T2_smooth|0.5,M3-M1,0.5,20,0.0,0.0,-8.7e-05,0.0,0.14412703481601533,,null
+R1 leave-one-fly-out,secondary,T2_smooth|0.5,M3-M2,0.5,20,0.0,0.0,0.0,0.0,1.0,,null
+R1 leave-one-fly-out,secondary,T2_smooth|0.5,M3-M4,0.5,20,0.0,0.0,-0.0,0.0,1.0,,null
+R1 leave-one-fly-out,secondary,T2_smooth|0.5,M3-M5,0.5,20,0.0,0.0,-0.000116,0.0,0.22491588401596185,,null
+R1 leave-one-fly-out,secondary,T2_smooth|0.75,M3-M0,0.75,20,0.0,0.0,-0.000429,0.000132,0.779434528427275,,null
+R1 leave-one-fly-out,secondary,T2_smooth|0.75,M3-M1,0.75,20,0.0,0.0,0.0,8.1e-05,0.043114446783075355,,null
+R1 leave-one-fly-out,secondary,T2_smooth|0.75,M3-M2,0.75,20,0.0,0.0,0.0,0.0,1.0,,null
+R1 leave-one-fly-out,secondary,T2_smooth|0.75,M3-M4,0.75,20,0.0,0.0,0.0,0.0,1.0,,null
+R1 leave-one-fly-out,secondary,T2_smooth|0.75,M3-M5,0.75,20,0.0,0.0,-3.6e-05,0.0,0.07473549830588248,,null
+R1 leave-one-day-out,secondary,T1,M3-M0,,20,0.0,0.000389,-0.0007,0.001848,0.39424586721077726,,null
+R1 leave-one-day-out,secondary,T1,M3-M1,,20,0.0,0.0,0.0,0.0,1.0,,null
+R1 leave-one-day-out,secondary,T1,M3-M2,,20,0.0,0.0,0.0,0.0,1.0,,null
+R1 leave-one-day-out,secondary,T1,M3-M4,,20,0.0,0.0,-0.0,0.0,1.0,,null
+R1 leave-one-day-out,secondary,T1,M3-M5,,20,0.0,0.0,0.0,0.0,1.0,,null
+R1 leave-one-day-out,secondary,T2_smooth|0.25,M3-M0,0.25,20,0.0,0.0,-0.000725,0.000646,0.8752911852109797,,null
+R1 leave-one-day-out,secondary,T2_smooth|0.25,M3-M1,0.25,20,0.0,2.8e-05,-7.8e-05,0.000136,0.5936182407945829,,null
+R1 leave-one-day-out,secondary,T2_smooth|0.25,M3-M2,0.25,20,0.0,-3.2e-05,-0.00016,2e-06,0.23931654122149526,,null
+R1 leave-one-day-out,secondary,T2_smooth|0.25,M3-M4,0.25,20,-0.0,-3.2e-05,-0.00016,2e-06,0.2646042015930177,,null
+R1 leave-one-day-out,secondary,T2_smooth|0.25,M3-M5,0.25,20,-0.000227,-0.000324,-0.000742,0.0,0.049468494673688884,,null
+R1 leave-one-day-out,secondary,T2_smooth|0.5,M3-M0,0.5,20,0.0,0.0,-0.001051,1.2e-05,0.5754030229127536,,null
+R1 leave-one-day-out,secondary,T2_smooth|0.5,M3-M1,0.5,20,0.0,0.0,-4.1e-05,8e-05,0.6744240722352938,,null
+R1 leave-one-day-out,secondary,T2_smooth|0.5,M3-M2,0.5,20,0.0,0.0,0.0,0.0,1.0,,null
+R1 leave-one-day-out,secondary,T2_smooth|0.5,M3-M4,0.5,20,0.0,0.0,-0.0,0.0,1.0,,null
+R1 leave-one-day-out,secondary,T2_smooth|0.5,M3-M5,0.5,20,-0.000118,-0.000198,-0.000517,0.0,0.046826465481518996,,null
+R1 leave-one-day-out,secondary,T2_smooth|0.75,M3-M0,0.75,20,0.0,-5e-06,-0.000591,0.000589,0.7775646168566407,,null
+R1 leave-one-day-out,secondary,T2_smooth|0.75,M3-M1,0.75,20,3.5e-05,8.4e-05,0.0,0.000173,0.15781136896845493,,null
+R1 leave-one-day-out,secondary,T2_smooth|0.75,M3-M2,0.75,20,0.0,0.0,-4.8e-05,0.0,0.27332167829229814,,null
+R1 leave-one-day-out,secondary,T2_smooth|0.75,M3-M4,0.75,20,0.0,-0.0,-4.8e-05,0.0,0.3524040754948907,,null
+R1 leave-one-day-out,secondary,T2_smooth|0.75,M3-M5,0.75,20,0.0,-7.9e-05,-0.000207,1e-06,0.1094211588192293,,null
+R2,secondary (H4),one-step R2,M3-M0,30,20,0.003473,0.004519,-0.001855,0.008723,0.2305126190185547,,not met
+R2,secondary (H4),one-step R2,M3-M1,30,20,0.003473,0.004519,-0.001855,0.008723,0.2305126190185547,,not met
+R2,secondary (H4),one-step R2,M3-M2,30,20,0.0,0.0,0.0,0.0,0.31731050786291415,,not met
+R2,secondary (H4),one-step R2,M3-M4,30,20,0.0,-0.0,-0.0,0.0,0.05612320018846152,,not met
+R2,secondary (H4),one-step R2,M3-M5,30,20,0.0,0.0,0.0,0.0,0.31731050786291415,,not met
+R2,secondary (H4),one-step R2,M3-M0,60,20,0.011329,0.013578,0.007492,0.025234,4.76837158203125e-05,,meets rule (uncorrected)
+R2,secondary (H4),one-step R2,M3-M1,60,20,0.00738,0.008745,0.004293,0.015722,0.0010166168212890625,,not met
+R2,secondary (H4),one-step R2,M3-M2,60,20,0.0,0.0,0.0,0.0,1.0,,not met
+R2,secondary (H4),one-step R2,M3-M4,60,20,0.0,0.0,-0.0,0.0,1.0,,not met
+R2,secondary (H4),one-step R2,M3-M5,60,20,0.0,0.0,0.0,0.0,0.31731050786291415,,not met
+R2,secondary (H4),one-step R2,M3-M0,120,20,0.028176,0.028038,0.019632,0.03741,5.7220458984375e-06,,meets rule (uncorrected)
+R2,secondary (H4),one-step R2,M3-M1,120,20,0.005857,0.00662,0.00115,0.01268,0.023950576782226562,,not met
+R2,secondary (H4),one-step R2,M3-M2,120,20,0.001065,0.001033,-0.000217,0.002678,0.1230926513671875,,not met
+R2,secondary (H4),one-step R2,M3-M4,120,20,0.001065,0.001033,-0.000217,0.002678,0.1230926513671875,,not met
+R2,secondary (H4),one-step R2,M3-M5,120,20,-0.000745,-0.000644,-0.002256,0.001627,0.5216732025146484,,not met
+R2,secondary (H4),one-step R2,M3-M0,250,20,0.015484,0.015729,0.010039,0.027836,3.62396240234375e-05,,meets rule (uncorrected)
+R2,secondary (H4),one-step R2,M3-M1,250,20,0.004934,0.005205,0.001529,0.009417,0.005580902099609375,,not met
+R2,secondary (H4),one-step R2,M3-M2,250,20,0.000823,0.001508,0.00044,0.002801,0.0042209625244140625,,not met
+R2,secondary (H4),one-step R2,M3-M4,250,20,0.000823,0.001508,0.00044,0.002801,0.0042209625244140625,,not met
+R2,secondary (H4),one-step R2,M3-M5,250,20,-0.000556,-7e-06,-0.001183,0.001639,1.0,,not met
+R2,secondary (H4),one-step R2,M3-M0,500,20,-0.002485,-0.003331,-0.008348,-0.000499,0.03623390197753906,,not met
+R2,secondary (H4),one-step R2,M3-M1,500,20,-0.002089,-0.002486,-0.005776,0.000656,0.15364646911621094,,not met
+R2,secondary (H4),one-step R2,M3-M2,500,20,-0.001193,-0.002371,-0.005729,0.000385,0.10539817810058594,,not met
+R2,secondary (H4),one-step R2,M3-M4,500,20,-0.001193,-0.002371,-0.005729,0.000385,0.10539817810058594,,not met
+R2,secondary (H4),one-step R2,M3-M5,500,20,-0.001264,-0.001847,-0.003317,-0.000282,0.029575347900390625,,not met
+R2,secondary (H4),one-step R2,M3-M0,1000,19,0.002787,0.002964,0.001733,0.004564,0.00026702880859375,,not met
+R2,secondary (H4),one-step R2,M3-M1,1000,19,0.000151,0.000102,-0.000353,0.000604,0.7380905151367188,,not met
+R2,secondary (H4),one-step R2,M3-M2,1000,19,0.0,-3.2e-05,-0.00049,0.000472,0.9133009306692093,,not met
+R2,secondary (H4),one-step R2,M3-M4,1000,19,-0.000108,-2.1e-05,-0.000428,0.000388,0.9529838562011719,,not met
+R2,secondary (H4),one-step R2,M3-M5,1000,19,-0.000258,-0.000348,-0.003162,-9e-06,0.05457305908203125,,not met

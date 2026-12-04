@@ -407,6 +407,9 @@ def main():
     ap.add_argument('--smoke', action='store_true', help='1 fraction, 1 set, 2 configs, 1 fold, 2 shuffles, few iterations')
     ap.add_argument('--report_only', action='store_true', help='no fitting: report from the cache')
     ap.add_argument('--no_hash_check', action='store_true', help='never for a real run')
+    ap.add_argument('--models', default=None,
+                    help='comma list, a subset of the tier models (sensitivity runs, e.g. A4: M3,M4); the primary '
+                         'family and hidden-set summary need M1-M4 and are skipped otherwise')
     cfg = ap.parse_args()
     tag = f"r3_tier{cfg.tier}" + ({'v2': '_v2', 'v3': '_v3'}.get(cfg.protocol, '')) + ('_smoke' if cfg.smoke else '')
     cfg.cache = cfg.cache or f"results/{tag}/fits.jsonl"
@@ -422,11 +425,21 @@ def main():
     kQ = tier['kappa_Q'] if tier['q_prior'] else 0.0
     global MODELS
     MODELS = tuple(tier['models'])
+    if cfg.models:
+        sub = tuple(m.strip() for m in cfg.models.split(',') if m.strip())
+        bad = [m for m in sub if m not in MODELS]
+        if bad:
+            raise ValueError(f"--models {bad} not in tier models {MODELS}")
+        MODELS = tuple(m for m in MODELS if m in sub)
+    full = all(m in MODELS for m in ('M1', 'M2', 'M3', 'M4'))
     if 'R3' not in tier['regimes']:
         raise RuntimeError(f"tier {cfg.tier} settings do not include R3")
     flies, names, S, _ = K.load_standardised(cfg.npz)
     order = sorted(flies)
     n = len(names)
+    if cfg.matrix == 'CellCount' and 'CellCount' not in S:
+        # spec section 3: CellCount = Weak + Medium + Strong connections (Turner's computed tables)
+        S['CellCount'] = S['WeakConnections'] + S['MediumConnections'] + S['StrongConnections']
     Wt = P.wiring(S[cfg.matrix].values)
     Wd = None
     if 'M5' in MODELS:
@@ -582,7 +595,7 @@ def main():
     # ---- hidden-set-level summary (added Nov 26): flies share each set's mask, tuning and joint fit,
     #      so the hidden sets are the units that vary independently ----
     set_level = {}
-    if complete:
+    if complete and full:
         from scipy.stats import binomtest
         print("\nHidden-set summary (median over flies of the paired difference, per set; sign count over sets):")
         for fr in fracs:
@@ -615,7 +628,7 @@ def main():
         print(f"      (with {len(set_idx)} sets the smallest possible two-sided sign-test p is {2 * 0.5 ** len(set_idx):.4g})")
 
     rows = []
-    if complete and not cfg.smoke and set(fracs) == set(FRACTIONS):
+    if complete and full and not cfg.smoke and set(fracs) == set(FRACTIONS):
         rows = tests(score, order)
         print("\nPrimary family (Holm over 7; supported = Holm p < 0.05, median >= 0.02, 95% CI > 0):")
         for r in rows:
