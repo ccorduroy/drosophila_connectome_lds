@@ -29,8 +29,11 @@ Sensitivity analyses (spec section 11), none used to choose a headline:
 - **Leave-one-recording-day-out** (R1): unchanged; day-cluster intervals within +/-0.0015.
 - **Drop-fly** (re-scored, not refitted): dropping 2017-10-26_1, then also the three lowest-R2 flies
   (2017-11-16_1, 2018-10-19_1, 2017-10-30_1), changes no verdict. `results/report/dropfly.csv`.
-- **CellCount in place of Connectivity (A4)**: running (M3 and M4 refitted in R3); results go to
-  `results/r3_tierB_v3_cellcount.json` and `results/report/cellcount.csv`.
+- **CellCount in place of Connectivity (A4)**: M3 and M4 refitted in R3 (37.4 h). M3 improves slightly
+  (+0.006, +0.005, +0.004 over Connectivity), and **H2 then also passes at 75%** (M3 - M4 +0.023, M3 - M2
+  +0.021), where it narrowly fails with Connectivity. H1 and H3 verdicts are unchanged, and M5 still beats M3.
+  The headline stays the Connectivity result; the 75% H2 verdict depends on the matrix.
+  `results/r3_tierB_v3_cellcount.json`, `results/report/cellcount.csv`.
 - Cut for time: per-fly noise scale (A1), directed prior (A3), diagonal Q (A2), right-side-only refit (A6),
   FC-ceiling model (M6).
 
@@ -70,8 +73,9 @@ python make_talk_figures.py; python make_report_figures.py
 
 Every harness checkpoints to a `fits.jsonl` cache, so rerunning a command resumes it, and `--report_only`
 rebuilds a result from its cache. `launch/` keeps the scripts that started each long run (see
-`launch/README.md`). The R3 tier B cache (`results/r3_tierB_v3/fits.jsonl`, about 230 MB) is over GitHub's
-file limit and stays on the run machine; everything else is committed.
+`launch/README.md`). The R3 tier B cache (`results/r3_tierB_v3/fits.jsonl`, about 230 MB) and the A4 cache
+(`results/r3_tierB_v3_cellcount/fits.jsonl`, 188 MB) are over GitHub's file limit and kept outside git;
+everything else is committed.
 
 ## Files
 
@@ -101,7 +105,7 @@ file limit and stays on the run machine; everything else is committed.
 | `results/r3_tierB_v3.json` | **R3 tier B, confirmatory**: per-fly smoothed and filtered r, tests, hidden-set summary, diagnostics |
 | `results/r1_tierB_v3.json`, `r1_tierB_v3_day.json` | R1 leave-one-fly-out and leave-one-day-out |
 | `results/r2_tierB_v3.json` | R2 learning curve |
-| `results/r3_tierB_v3_cellcount.json` | A4 sensitivity (CellCount), when complete |
+| `results/r3_tierB_v3_cellcount.json` | A4 sensitivity (CellCount): M3 and M4 refitted; its 188 MB cache is not in git |
 | `results/report/*.csv` | One row per fly x model x regime x fraction (or m) x metric; `tests.csv` lists every comparison |
 | `results/logs/` | Run logs and `tierB_status.txt` (wall times) |
 
@@ -121,7 +125,7 @@ Page budget from spec section 15, with what each part draws on:
 | References | 0.5 | |
 
 Still to do before writing: F1 schematic; re-render F2-F4 at page width (they are slide-sized); the per-region
-r versus wiring figure (needs the R3 tier B cache on the first PC); the A4 result.
+r versus wiring figure (the R3 tier B cache is now on both PCs, so it can be drawn).
 
 ## Data
 

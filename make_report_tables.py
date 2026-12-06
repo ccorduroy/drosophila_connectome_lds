@@ -192,9 +192,23 @@ def main():
                                  'M3cc-M3conn': (v('M3'), vC)}.items():
                 s = P(x, y); rows.append([fk, comp, *stat_row(s)]); csum[f"{fk}|{comp}"] = s
             rows.append([fk, 'median r M3cc / M4cc', round(float(np.median(v('M3'))), 4), round(float(np.median(v('M4'))), 4), '', '', ''])
+        # the pre-registered family recomputed with M3 and M4 from the CellCount run (same rule, Holm over 7)
+        scc = {float(fk): {**{m: r3['score_smooth'][fk][m] for m in ('M0', 'M1', 'M2', 'M5')},
+                           **{m: cc['score_smooth'][fk][m] for m in ('M3', 'M4')}} for fk in fr_keys}
+        fam = {}
+        for t in r3_tests(scc, order):
+            if 'p_holm' not in t:
+                continue
+            fam[t['test']] = bool(t['supported'])
+            for comp, s_ in t['parts'].items():
+                rows.append([t['test'], f'family (CellCount): {comp}', *stat_row(s_)[:4],
+                             t['p_holm'], 'supported' if t['supported'] else 'not supported'])
+        summary['cellcount_family'] = fam
         gap = lambda fk: np.array([cc['score_smooth'][fk]['M3'][f] - cc['score_smooth'][fk]['M4'][f] for f in order])
         s = P(gap('0.75'), gap('0.25')); rows.append(['75-25', 'H3 quantity (CellCount)', *stat_row(s)]); csum['H3'] = s
-        wcsv('cellcount.csv', ['fraction_hidden', 'comparison', 'median', 'hodges_lehmann', 'ci95_lo', 'ci95_hi', 'p'], rows)
+        wcsv('cellcount.csv', ['fraction_hidden_or_test', 'comparison', 'median', 'hodges_lehmann', 'ci95_lo', 'ci95_hi',
+                               'p (p_holm for family rows)', 'verdict'], rows)
+        print('  CellCount family verdicts: ' + '; '.join(f"{k}: {'S' if v else '-'}" for k, v in fam.items()))
         summary['cellcount'] = {k: {'median': round(v['median'], 4), 'ci': [round(v['ci'][0], 4), round(v['ci'][1], 4)],
                                     'p': v['p']} for k, v in csum.items()}
     else:
