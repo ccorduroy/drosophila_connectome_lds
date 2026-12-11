@@ -31,7 +31,7 @@ The question is whether a connectome-derived prior on the transition matrix impr
 | H5 | With 19 fully observed training flies the prior has no measurable effect (a control, expected null) | R1 | One-step R²; hidden r | Paired Wilcoxon | No |
 | H6 | A linear-Gaussian model is sufficient: its error is close to the noise ceiling and no worse than the Li et al. nonlinear model on comparable metrics | R1 | One-step R² vs ceiling | Descriptive | No |
 
-**Decision rule.** A primary hypothesis counts as supported only if all three hold: (a) the Holm-adjusted p-value across the primary family (H1–H3, 3 fractions each, 9 tests) is below 0.05; (b) the median paired difference across flies is at least the smallest effect of interest, 0.02 in Pearson r or 0.01 in R²; (c) the 95% bootstrap interval over flies (10,000 resamples) excludes zero. Otherwise it is reported as not supported, with the interval, which is a valid project result.
+**Decision rule.** A primary hypothesis counts as supported only if all three hold: (a) the Holm-adjusted p-value across the primary family (7 tests: H1 and H2 at each of 3 fractions, H3 once; H2's p-value is the larger of its two comparisons, M3 − M4 and M3 − M2, and (b) and (c) must hold for both; corrected from 9 on Nov 24) is below 0.05; (b) the median paired difference across flies is at least the smallest effect of interest, 0.02 in Pearson r or 0.01 in R²; (c) the 95% bootstrap interval over flies (10,000 resamples) excludes zero. Otherwise it is reported as not supported, with the interval, which is a valid project result.
 
 **Why the regimes differ.** With 19 fully observed flies, about 38,000 transitions already pin down all 1,296 entries of A, so any reasonable prior is overwhelmed; H5 states that expectation. The prior can only matter where the data cannot speak: few frames (R2) or regions never observed in training (R3). The deck's design (train on 19 complete flies, hide regions only at test) is R1, so it needs R3 added to test the research question as asked. See section 11.
 
@@ -42,7 +42,7 @@ The input is 20 flies, 36 regions, sampled at 1.2 Hz, with 40,700 kept frames af
 **Pipeline (already implemented in `build_dataset.py`).**
 
 1. Region-averaged raw fluorescence per Ito-atlas region (Turner, Mann & Clandinin 2021); row 0 of each recording is background and is dropped.
-2. Merge IB(R) and IB(L) into one region `IB`, weighted by voxel count (3,299 and 4,269 voxels), to match the 36 structural-matrix regions.
+2. Merge IB(R) and IB(L) into one region `IB`, as the unweighted mean of the two sides, to match the 36 structural-matrix regions. Corrected Nov 27: the frozen fly\_ito36.npz was built without the atlas mask, so its metadata records IB weights of 1 and 1. build\_dataset.py weights by voxel count (3,299 and 4,269 voxels) only when given --mask, and no frozen artifact uses that option.
 3. First-order Butterworth high-pass at 0.01 Hz (sampling rate 1.2 Hz), applied before trimming.
 4. Drop the first 100 frames of every recording; apply the authors' trims to three flies. Segments are kept separate and never joined across a gap.
 5. Standardise each region within each fly (zero mean, unit variance over that fly's kept frames). All models see only standardised data.
@@ -178,7 +178,7 @@ Discard any grid point where d + a\_u > 0.9 or the spectral radius of A₀ is 0.
 
 **Other controls built with the same recipe.**
 
-- **M5, distance prior.** Replace W by exp(−Dᵢⱼ/ℓ), D = distance between region centroids in the template brain, ℓ = median pairwise distance. Tests whether wiring beats mere proximity (feasibility: distance explains little of SC–FC, ρ 0.69 to 0.66 after removal).
+- **M5, distance prior.** Replace W by exp(−Dᵢⱼ/ℓ), D = distance between region centroids in the template brain, ℓ = median pairwise distance. D comes from data\_processed/centroids\_ito36.npz, built by build\_distances.py from the atlas mask and labels in section 3 (IB = the union of the IB(R) and IB(L) voxels) and frozen in hashes.sha256 on Nov 27. Tests whether wiring beats mere proximity (feasibility: distance explains little of SC–FC, ρ 0.69 to 0.66 after removal).
 - **M6, functional-connectivity ceiling.** Replace W by the training flies' mean Fisher-z FC, clipped at zero. An empirical upper bound on what a structural prior could supply. Only defined where the data exist (R1, R2).
 
 **Gauge freedom in R3.** If a region is never observed, rescaling its state by s and adjusting A, Q accordingly leaves every observed quantity unchanged, and so does flipping its sign. Only the prior breaks this symmetry. Consequences: a flat prior (M0) or a persistence-only prior (M1) leaves hidden regions decoupled from the visible ones, so their reconstruction is expected to be near chance; the prior's scale (d, a\_u, a\_w) sets the hidden-state scale, so only scale-free metrics (Pearson r) are meaningful for R3. This is a derivation, not a measurement; simulation test S0 in section 13 must confirm it before R3 results are trusted.
@@ -313,7 +313,7 @@ Hyperparameters are chosen only from data that never include the fly or the hidd
 | --- | --- | --- | --- |
 | R1 (19 full training flies, hidden at test) | Inner 3-fold cross-validation over the 19 training flies (folds of 7, 6, 6) | Inner mean one-step R² (T1) or hidden-region r with the same hidden fraction (T2) | Coarse grid (section 15); tier B only |
 | R2 (m frames of the target fly) | The other 19 flies, each cut the same way (first m frames to fit, last 30% to score) | Mean one-step R² across those 19 | Full grid |
-| R3 (regions never observed) | Nested hiding over a 3-fold split of the visible regions (9, 6, 3 regions per fold at 25, 50, 75% hidden; folds committed in seeds.json): hide each fold in turn together with the test set, fit, score on that fold | Mean hidden-region r over the 3 folds (fallback: folds 0 and 1 only, declared in seeds.json before any run) | Random search, 16 configurations per variant, EM capped at 30 iterations warm-started from M0, then a refit of at most 150 iterations at the chosen setting |
+| R3 (regions never observed) | Nested hiding over a 3-fold split of the visible regions (9, 6, 3 regions per fold at 25, 50, 75% hidden; folds committed in seeds.json): hide each fold in turn together with the test set, fit, score on that fold | Mean hidden-region r over the 3 folds (fallback: folds 0 and 1 only, declared in seeds.json before any run) | Random search, 16 configurations per variant, EM capped at 30 iterations warm-started from M0, then a refit of at most 150 iterations at the chosen setting. The configurations are committed in seeds.json (Nov 24): M0 uses all 5 κ values; M1, M2 and M3 draw 16 from the grid restricted to d + a\_u ≤ 0.9 with default\_rng(\[675, 400, k\]); M4 uses M3's; any with ρ(A₀) ≥ 0.98 for the real wiring or a shuffle is dropped at run time (none on the Connectivity matrix) |
 
 The feasibility run held out 5 flies for tuning and scored the other 15. This protocol tunes on the other 19 flies instead, so all 20 flies are scored.
 
@@ -367,7 +367,7 @@ Pearson r is primary for T2 because hidden-region scale is unidentified in R3 (s
 **Statistics.**
 
 - Paired two-sided Wilcoxon signed-rank test across flies (exact when untied); effect = Hodges–Lehmann median paired difference with a 95% percentile bootstrap interval over flies (10,000 resamples).
-- Primary family H1–H3 × 3 fractions = 9 tests, Holm-corrected at 0.05. Everything else is secondary and labelled exploratory, uncorrected.
+- Primary family: H1 and H2 at 25, 50 and 75% hidden plus H3 once = 7 tests, Holm-corrected at 0.05 (corrected from 9 on Nov 24, because H3 is a single test across fractions). Everything else is secondary and labelled exploratory, uncorrected.
 - For M4, each fly's score is the mean over the shuffled priors of its tier (5 in tier A, 20 in tier B), and M4 is tuned on the mean over exactly those shuffles; also report the rank of the real wiring among them per fly.
 - H3 is tested on the per-fly difference (M3 − M4 at 75% hidden) − (M3 − M4 at 25% hidden). H3 is kept as written. Simulation S1 (Nov 23) found the opposite sign when a true connectome effect is planted (−0.032), and that result is reported alongside the test.
 - All results in the final report come from one frozen run of the committed code; no re-tuning after seeing test scores.
@@ -416,6 +416,117 @@ The feasibility run gives eight non-Kalman baselines with medians over flies; th
 
 **Guard rails for the first real fit (not targets).** M0 in R1 for T1 should land near 0.34–0.40. Above the ceiling of about 0.53 on a typical fly means leakage; below about 0.30 means a bug. In R2 the ordering flat < persistence < connectome ≈ shuffled at small m would reproduce the feasibility pattern.
 
+**Phase 4 result, Nov 24 (G3 passed).** M0 in R1 scored a median one-step R² of 0.350 (range 0.148–0.526), inside the expected band, against 0.341 for B3 recomputed on the same folds (B1 −0.019, B2 0.274, reproducing the feasibility values). The inner search chose κ = 0 in all 20 folds, ridge won every restart, and the three restarts differed by at most 0.0023 on the held-out fly. ρ(A) was at most 0.896, rule N1 did not fire (1 of 20 flies more than 0.01 below B3; innovation lag-1 0.085, excess kurtosis 0.58), and every final fit reached the 150-iteration cap without meeting the stopping rule. One E-step on 19 flies took 1.63 s with 16 workers running, which projects tier A at about 5.6 hours; the tier A settings are locked as recorded in seeds.json.
+
+**Tier A result, Nov 25 (preliminary; diagnosed Nov 26).** The run finished as specified: 6,180 fits, 135 final fits, hashes and seeds verified, and a refit of one final model reproduced its score exactly. The decision rule marks H1 supported at all three fractions, H2 supported at 50% and 75% (not at 25%), and H3 supported. These are not findings: the weaknesses and diagnosis below show that the scores are shaped by the protocol rather than by the connectome alone.
+
+| Hidden | M0 | M1 | M2 | M3 | M4 | B6 (wiring average) | B7 (shuffled average) | B8 (uniform average) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 25% | −0.002 | 0.006 | 0.423 | 0.389 | 0.423 | 0.604 | 0.588 | 0.592 |
+| 50% | 0.001 | −0.023 | 0.234 | 0.355 | 0.239 | 0.560 | 0.536 | 0.538 |
+| 75% | −0.005 | −0.001 | 0.346 | 0.465 | 0.386 | 0.527 | 0.500 | 0.503 |
+
+Values are hidden-region Pearson r (smoothed), median over 20 flies. B4 and B5, which learn from other flies' hidden regions, scored 0.69, 0.62, 0.56 and 0.70, 0.63, 0.57. Decision-rule output: H1 medians +0.378, +0.366, +0.470; H2 M3 − M4 −0.033, +0.101, +0.074 and M3 − M2 −0.033, +0.099, +0.106; H3 +0.116. Every p-value is 1.9e-6, the smallest possible with 20 flies. Every final fit hit the 150-iteration cap, and ρ(A) was at most 0.898.
+
+| Hidden | Sets with M3 − M4 > 0 | Median over sets | Sets with M3 − M2 > 0 | Median over sets | Sets where a prior model chose κ = 0 |
+| --- | --- | --- | --- | --- | --- |
+| 25% | 0 of 5 (4 exact ties) | 0.000 | 0 of 5 (4 exact ties) | 0.000 | 5 |
+| 50% | 3 of 5 | +0.186 | 5 of 5 | +0.116 | 2 (M4) |
+| 75% | 5 of 5 | +0.063 | 5 of 5 | +0.109 | 0 |
+
+The hidden-set summary (added to run\_r3.py on Nov 26) treats each hidden set as one unit, because all 20 flies share its mask, tuning and joint fit. With 5 sets the smallest possible sign-test p is 0.0625. At 25% hidden, M2, M3 and M4 chose the same κ = 0 configuration in 4 of 5 sets and scored identically; the 25% H2 reversal comes from the one set where M3 chose κ = 1.
+
+**Weaknesses in the protocol that tier A exposed.**
+
+1. The prior models' grid includes κ = 0. In R3 the prior is the only thing anchoring the hidden regions' coupling, so at κ = 0 that coupling comes from the warm start plus 150 unconverged EM iterations. Tuning chose κ = 0 in 4 of 5 sets at 25% and for M4 in 2 sets at 50%. This produces the 25% reversal, the rise in r from 50% to 75% hidden, and H3's apparent support.
+2. Every final fit hit the 150-iteration cap, so scores of weakly anchored configurations depend on where the cap falls.
+3. The tests treat the 20 flies as independent, but in R3 every fly shares the same hidden set, tuned configuration and joint fit. Every p-value sits at the 20-fly floor while the variation between hidden sets is large (M2 ranges from 0.147 to 0.517 across sets at 75%). No hidden-set analysis was pre-declared.
+4. H1 compares M3 with M1, whose hidden-region r is 0 by construction, so H1 can only fail if M3's reconstruction is no better than zero.
+5. Nothing required the Kalman models to reach the R3-valid baselines (B6–B8) before H2 is interpreted. Every Kalman model fell below the plain uniform average.
+6. The model's prior constrains A only. The hidden blocks of Q and Σ₀ have neither data nor a prior, and the diagnosis below shows that this is the main reason for point 5.
+
+**Diagnosis, Nov 26: why the Kalman models fall below the baselines.** At 1.2 Hz most of what links a hidden region to the visible ones is same-frame covariance, which the LDS carries in Q, not in A. The prior constrains only A, and Q's hidden blocks start at zero (from the M0 warm start), with no data and no prior to move them. So the models can reconstruct hidden regions only through one-frame-lagged coupling in A. The test case is 50% hidden, set 1, with M3's chosen configuration (κ = 1, d = 0.25, a\_u = 0.25, a\_w = 0.5).
+
+| Variant | Median hidden r |
+| --- | --- |
+| M3 as fitted in tier A | 0.354 |
+| All parameters from a fit that saw the hidden regions (oracle; not a valid method) | 0.655 |
+| Fitted A, oracle hidden blocks of Q | 0.595 |
+| Oracle A for the hidden rows and columns, fitted Q | 0.081 |
+| Fitted A, hidden blocks of Q built from the wiring | 0.550 |
+| Same, uniform weights | 0.549 |
+| Same, shuffled wiring | 0.549 |
+| Wiring average of visible regions, same frame (B6-style) | 0.558 |
+| Same, visible regions one frame earlier | 0.439 |
+
+The linear-Gaussian model is not the limit: with the right parameters it scores 0.655, above every baseline including B4 and B5. Q's hidden blocks are the bottleneck, and same-frame information dominates lagged information (0.558 against 0.439). The missing Q prior also inflates H2. When reconstruction must go through A alone, the specific wiring in A carries all the work, so M3 − M4 gaps of 0.05–0.22 appear that are far larger than the feasibility estimate.
+
+A connectome-structured inverse-Wishart prior on Q was then tested on the same case. Its target keeps the visible block from the M0 warm start and builds the hidden blocks from each model's own wiring (uniform for M2, real for M3, shuffled for M4), with strength ν = κ\_Q N.
+
+| κ\_Q | M2 | M3 | M4 (shuffle 0) | EM iterations |
+| --- | --- | --- | --- | --- |
+| 0.1 | 0.554 | 0.573 | 0.549 | 150 (cap) |
+| 1.0 | 0.554 | 0.567 | 0.551 | 69 (converged) |
+
+With a prior on Q the Kalman models match the wiring average, M3 is slightly above it, and M3 − M4 falls to about +0.02, at the smallest effect of interest and in line with the feasibility estimate. At κ\_Q = 1 EM converges within the cap. This is one hidden set with one shuffle, so it is a diagnosis, not a test.
+
+**Tier B amendments (protocol v2; approved Nov 26).** Tier A prompted these changes, and the report must say so. Tier A stays reported as run. Each change is committed to the spec and seeds.json before any tier B fit, and G2 is rerun with the changed model first.
+
+1. **Model: connectome prior on Q as well as A (normal–inverse-Wishart).** Q \~ IW(ν Q\_target) with ν = κ\_Q N. Q\_target keeps the visible block of the M0 warm start and builds the hidden blocks from each model's own wiring matrix G (row-normalised over visible regions): Q\_hv = g G Q\_vv, Q\_hh = g² G Q\_vv Gᵀ + ½ q̄ I, with g set so the structured part is half of the mean visible variance q̄. Σ₀'s hidden blocks follow the same rule. The M-step stays closed form, Q = (residual + λDDᵀ + ν Q\_target) / (N + n + ν), and the log posterior gains −(ν/2) log|Q| − (ν/2) tr(Q⁻¹ Q\_target). The filter, smoother and EM loop are unchanged. M2 uses uniform weights, M3 the real wiring, M4 the same shuffle in both A₀ and Q\_target, and M0 and M1 keep Q\_target's hidden blocks at zero. Fix κ\_Q = 1 rather than tuning it: it converged within the cap and adds no search cost. New checks: U5 with the new term, κ\_Q = 0 reproducing the current EM exactly, and S0–S3 rerun.
+2. **Grid: κ ≥ 0.01 for M1–M4 in R3** because in R3 the prior is what anchors the hidden regions. Dropping the low-κ draws would leave unequal budgets (11 of M3's 16 committed configurations have κ < 0.01, against 7 of M2's and 6 of M1's), so 16 configurations per model are redrawn from the grid with κ in {0.01, 0.1, 1} by a new committed rule, default\_rng(\[675, 401, k\]).
+3. **Convergence: final-fit cap raised to 300 iterations,** with the number of capped fits reported.
+4. **Analysis.** The hidden-set summary is pre-declared as a secondary analysis: sign count and sign test over the 10 tier B sets. H2 is interpreted only if M3 reaches the best R3-valid baseline (B6); otherwise that is reported first. H1 is additionally reported against B8 (uniform average), because M1 is zero by construction.
+5. **No nonlinear model.** The oracle shows the linear-Gaussian model can reach 0.655, above every baseline, so the Kalman filter stays the primary model. Nonlinear models are left out for now.
+
+Timing: the Q prior costs nothing per iteration and speeds convergence. Item 2 keeps the number of configurations unchanged, so with faster convergence a tier A rerun with these changes (labelled tier A′, still preliminary) could fit before the Nov 30 slides.
+
+**Implementation of protocol v2 (Nov 26).** seeds.json gains random\_search\_v2 (rule default\_rng(\[675, 401, k\]), κ in {0.01, 0.1, 1}; M1's whole grid then has 12 points, so it uses all 12; M2, M3 and M4 use 16; M0 keeps all 5 κ values) and a protocol\_v2 entry (Q prior on, κ\_Q = 1, structured fraction 0.5, final-fit cap 300). integrity.tier\_settings(seeds, tier, 'v2') applies them. em.fit takes Q\_target and kappa\_Q, and prior.q\_target builds the target. New unit tests: U5q (monotonicity with the Q prior) and U10 (κ\_Q = 0 reproduces the A-only EM exactly; the target keeps the visible block and is decoupled for M0 and M1). Both pass, along with U1–U9. Stage A warm starts are still fitted without the Q prior. The cap applies to warm starts and final fits, which were 13% of tier A's compute; tuning fits stay at 30 iterations, so a v2 run is estimated at 6–7 hours on 16 workers, against about 6 for tier A.
+
+**Order of work and outputs.** First rerun G2 under protocol v2 (simulate.py, written to results/simulations\_v2.json). Then run tier A′, which is tier A's sets and shuffles under protocol v2, still preliminary (run\_r3.py, written to results/r3\_tierA\_v2.json with its own cache). The protocol v1 outputs (results/simulations.json, results/r3\_tierA.json and its cache) are kept unchanged for the presentation's figures. The report keeps the tier A results, the weaknesses and the diagnosis above as the reason for protocol v2.
+
+**Tier A′ result, Nov 27 (protocol v2; preliminary).** The run finished as specified: 6,000 fits (M1 has 12 configurations, M2–M4 16), 135 final fits, hashes and seeds verified, on a 6-worker PC in 6.9 hours. Median hidden-region r for M3 was 0.619, 0.572 and 0.535 at 25, 50 and 75% hidden, above B6 (0.604, 0.560, 0.527) at every fraction. H1 was supported at all three fractions; H2 at 25% and 50% but not at 75%, where M3 − M2 had a median of +0.018, below the 0.02 smallest effect of interest; H3 was not supported (−0.005, the sign S1 also showed under protocol v2). M3 − M4 and M3 − M2 were positive in 5 of 5 hidden sets at every fraction; 10 final fits, all M1, hit the 300-iteration cap. The G2 rerun under protocol v2 passed S0–S3 (results/simulations\_v2.json; numbers in section 13).
+
+**Grid-edge extension (protocol v3; adopted Nov 27, before any v3 fit).** Tier A′ triggered the grid-edge rule of section 14: across its 15 selections (5 sets × 3 fractions; all 20 flies share each one), an upper edge was chosen more than 20% of the time for κ = 1 (M2 15/15, M3 14/15, M4 15/15), d = 0.75 (M2 and M3 9/15), a\_u = 0.5 (M2 4/15, M4 13/15) and a\_w = 2 (M3 6/15). Each is extended once by one step: κ 10, d 0.9 (the d + a\_u ≤ 0.9 limit), a\_u 0.75 and a\_w 4. Lower edges are the natural bound 0 or the κ ≥ 0.01 floor of amendment 2 and are not extended. The v3 configurations nest v2: each of M1–M3 keeps its v2 list in order and appends 8 drawn by default\_rng(\[675, 402, k\]) from the points that use a new value (M1 has exactly 8 and takes all); M4 uses M3's, M0 is unchanged. So v3 tuning can only match or improve on v2's validation optimum. Recorded in seeds.json as random\_search\_v3 and protocol\_v3; everything else is protocol v2, and G2 is not rerun because the model is unchanged. Configurations with ρ(A₀) ≥ 0.98 are dropped at run time (2 of M3's 24, both a\_w = 4). Since the v2 fits are deterministic and their code is unchanged, finished v2 fits with identical jobs are copied into the v3 cache (run\_r3.py --reuse\_v2, nesting checked), leaving 2,340 new tuning fits. Output: results/r3\_tierA\_v3.json; the tier A′ (v2) results stay as run. Tier B started on Nov 28 on the same 6-worker PC, in the order R3 (protocol v3, reusing the 8,421 identical tier A′ v3 fits), R1, then R2; R3 took 43.7 h, R1 11.8 h and R2 3.1 h (results below). The leave-one-recording-day-out R1 sensitivity run is not started.
+
+**Tier A′ result under protocol v3, Nov 27 (preliminary; the tier A′ numbers for the talk).** The run finished as specified in 2.5 hours: 8,145 tuning and 135 final fits, of which 6,000 were identical v2 fits reused, and 2 of the 24 M3 and M4 configurations dropped for ρ(A₀) ≥ 0.98. The extension moved no median by more than 0.004, so tier A′ did not depend on where the grid stopped.
+
+| Hidden | M2 | M3 | M4 | B6 |
+| --- | --- | --- | --- | --- |
+| 25% | 0.600 | 0.620 | 0.598 | 0.604 |
+| 50% | 0.550 | 0.574 | 0.547 | 0.560 |
+| 75% | 0.518 | 0.535 | 0.517 | 0.527 |
+
+Values are hidden-region Pearson r (smoothed), median over 20 flies; M0 and M1 are near 0. The decision rule marks H1 supported at all three fractions (medians +0.664, +0.578, +0.539) and H2 supported at 25% (M3 − M4 +0.029, M3 − M2 +0.028) and 50% (+0.029, +0.027). H2 at 75% is not supported: Holm p is 1.3e-5 and both intervals exclude zero, but M3 − M4 (+0.0185) and M3 − M2 (+0.0181) fall below the 0.02 smallest effect of interest. H3 is not supported (−0.011, the sign S1 showed under a planted effect). M3 exceeds B6 by 0.019 at every fraction and B8 by 0.034 to 0.037; the real wiring ranks first among the 6 priors in 20 of 20 flies; M3 − M4 and M3 − M2 are positive in 5 of 5 hidden sets at every fraction (sign-test floor p = 0.062). 9 of 135 final fits hit the 300-iteration cap, all M1, and ρ(A) was at most 0.943.
+
+**Remaining grid edges (limitation).** Section 14 allows one extension, now used. Upper edges of the extended grid were still chosen in more than 20% of the 15 selections: κ = 10 (M4 12 of 15, M2 7 of 15) and a\_w = 4 (M3 8 of 15). d = 0.9 (M2 4 of 15) is the d + a\_u ≤ 0.9 limit, not a grid edge. These optima are not verified beyond the grid, and the report states this. Given that the extension changed scores by at most 0.004, further extension is not expected to change the conclusions.
+
+**Tier B R3 result, Nov 29 (protocol v3; confirmatory).** The run finished as specified in 43.7 hours: 10 hidden sets per fraction, 20 shuffles, M0–M5, 47,880 tuning fits (8,421 identical tier A′ v3 fits reused) and 750 final fits; configurations with ρ(A₀) ≥ 0.98 dropped: 2 of M3's and M4's 24, 3 of M5's. The results are in results/r3\_tierB\_v3.json; its fit cache (about 230 MB) exceeds GitHub's file limit and is kept on the run machine.
+
+| Hidden | M2 uniform | M3 connectome | M4 shuffled | M5 distance | B6 |
+| --- | --- | --- | --- | --- | --- |
+| 25% | 0.577 | 0.600 | 0.575 | 0.616 | 0.584 |
+| 50% | 0.547 | 0.570 | 0.545 | 0.587 | 0.556 |
+| 75% | 0.519 | 0.535 | 0.518 | 0.554 | 0.526 |
+
+Values are hidden-region Pearson r (smoothed), median over 20 flies; M0 and M1 are near 0. By the decision rule, H1 is supported at all three fractions (medians +0.633, +0.578, +0.533). H2 is supported at 25% (M3 − M4 +0.029, M3 − M2 +0.030) and 50% (+0.026, +0.025) and not at 75% (+0.019, +0.018, below the 0.02 smallest effect of interest; Holm p 1.3e-5). H3 is not supported (−0.011). Over the 10 hidden sets, M3 − M4 and M3 − M2 are positive in 10 of 10 at every fraction (two-sided sign test p = 0.002), and the real wiring ranks first among the 21 priors in 20 of 20 flies. M3 exceeds B6 by 0.018–0.020 and B8 by 0.034–0.035.
+
+**Secondary: the distance prior beats the connectome.** M3 − M5 is −0.019, −0.013 and −0.009 at 25, 50 and 75% hidden (uncorrected p 2e-6 to 0.0012), negative in all 10 hidden sets at every fraction. The connectome carries information beyond generic and shuffled coupling, but a prior built only from centroid distance carries more. This design cannot separate spatial structure in the activity from blurring between neighbouring regions in the imaging. Remaining grid edges in tier B: κ = 10 (M4 25 of 30 selections, M2 14 of 30) and a\_w = 4 (M3 16 of 30, M5 12 of 30); 21 of 750 final fits hit the 300-iteration cap, all M1.
+
+**Tier B R1 result, Nov 30 (protocol v3; secondary).** Leave-one-fly-out on the coarse grid finished in 11.8 hours; most folds tuned to the flat fit, so only 73 final fits were needed (all at the 300-iteration cap, ρ(A) at most 0.903). As H5 predicted, there is no prior effect: median one-step R² is 0.350 for M0 and 0.348 for M1–M5 (B1 −0.019, B2 0.274, B3 0.341), and with regions hidden at test only, hidden-region r is 0.673–0.674, 0.632–0.633 and 0.581 at 25, 50 and 75% for every model (B5 0.677, 0.633, 0.584). Every M3 comparison has a median difference of 0.0000. H6: one-step R² over the noise ceiling is 0.646 for M3. With 19 complete training flies the data pin down A and no prior matters, which is why R3 is the primary regime. Results: results/r1\_tierB\_v3.json.
+
+**Tier B R2 result, Nov 30 (protocol v3; secondary).** The data-limited run finished in 3.1 hours: 20 flies, m = 30, 60, 120, 250, 500 and 1000 frames, the last 30% of each fly's transitions scored, 22,015 fits, each used for both tuning and scoring. 2018-10-20\_1 is unscored at m = 1000 because its first 1,000 frames reach its test part. 13,756 of the 22,015 fits hit the 300-iteration cap, and 470 returned ρ(A) ≥ 1 and were shrunk by the section 5 rule (largest 1.244). Results: results/r2\_tierB\_v3.json.
+
+| Frames m | M0 flat | M1 persistence | M2 uniform | M3 connectome | M4 shuffled | M5 distance | B3m (ridge VAR, same frames) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 30 | 0.147 | 0.147 | 0.156 | 0.156 | 0.156 | 0.156 | 0.135 |
+| 60 | 0.181 | 0.188 | 0.205 | 0.205 | 0.205 | 0.205 | 0.179 |
+| 120 | 0.216 | 0.231 | 0.248 | 0.249 | 0.248 | 0.250 | 0.211 |
+| 250 | 0.268 | 0.289 | 0.289 | 0.289 | 0.289 | 0.288 | 0.255 |
+| 500 | 0.307 | 0.295 | 0.299 | 0.300 | 0.299 | 0.295 | 0.289 |
+| 1000 | 0.322 | 0.325 | 0.325 | 0.324 | 0.325 | 0.325 | 0.309 |
+
+Values are one-step R² (filtered), median over 20 flies (19 at m = 1000). H4 (M3 − M0; secondary, uncorrected) meets the decision-rule criteria at m = 60 (median +0.011, interval +0.008 to +0.025, p 4.8e-5), 120 (+0.028, p 5.7e-6) and 250 (+0.015, p 3.6e-5). It does not at m = 30 (+0.003, p 0.23), 500 (−0.003, interval excluding zero, so M3 is slightly below M0) or 1000 (+0.003, below the 0.01 smallest effect of interest). The gain comes from generic coupling, not from the wiring: M3 − M2 and M3 − M4 are at most +0.0011 at every m (at m = 250 +0.0008, p 0.004, far below 0.01), and M3 − M5 lies between −0.0013 and 0. At m = 30 and 60 tuning chose a\_w = 0 for M3 in 19 and 20 of 20 flies, so M3 equals M2 there; from m = 500 most flies tuned to κ = 0.01. Every model is above B3m at every m. This matches simulation S1's R2 result (M3 − M4 at most 0.002 in R² even with a planted effect) and the feasibility pattern of flat < uniform ≈ connectome ≈ shuffled at small m (persistence alone equals flat at m = 30 here). With R1 and R2 done, the wiring adds no measurable one-step prediction in any regime; its only effect is on reconstructing unobserved regions (R3).
+
 ## 13. Verification before real data
 
 The Kalman/EM code must pass every unit test (U1–U9) and every simulation check (S0–S3; S4 dropped Nov 23) below before it touches a real fly; each has a numeric pass criterion so "works" is not a judgement call.
@@ -446,7 +557,7 @@ The Kalman/EM code must pass every unit test (U1–U9) and every simulation chec
 
 S1–S3 are the pipeline's positive and negative controls: S1 shows it can detect a real effect of the size in H2, S2 and S3 show it does not invent one. If S1 cannot detect an effect at the feasibility size (about 0.01–0.02), the real-data test of H2 has no power and the write-up must say so.
 
-**Simulation results, Nov 23 (full run on the real Connectivity matrix).** S0, S1 and S3 passed. S2 failed under the first pass criterion, which used p < 0.05 alone: M3 − M4 had a median of 0.0045, significant but far below the 0.02 smallest effect of interest. The cause was M4 tuned on 2 of its 5 shuffles: it picked a\_w = 0.5 from lucky draws while M3 picked a\_w = 0 (identical to M2), so M4 scored 0.0045 below M2. Two fixes followed: G2 is judged by the section 2 decision rule, and M4 is tuned on exactly the shuffles it is scored on. A G2 rerun with both fixes is pending.
+**Simulation results, Nov 23 (full run on the real Connectivity matrix).** S0, S1 and S3 passed. S2 failed under the first pass criterion, which used p < 0.05 alone: M3 − M4 had a median of 0.0045, significant but far below the 0.02 smallest effect of interest. The cause was M4 tuned on 2 of its 5 shuffles: it picked a\_w = 0.5 from lucky draws while M3 picked a\_w = 0 (identical to M2), so M4 scored 0.0045 below M2. Two fixes followed: G2 is judged by the section 2 decision rule, and M4 is tuned on exactly the shuffles it is scored on. The rerun with both fixes (Nov 24) passed G2: S0–S3 all pass. In S2, M3 − M4 is still +0.0035 (significant, below 0.02): M4 picked a\_w = 0.5 in 1 of 3 hidden sets, so tuning noise leaves a small bias in favour of H2, which is reported with the real-data results.
 
 | Fraction hidden | M3 − M4 in S1 (median r) |
 | --- | --- |
@@ -455,6 +566,8 @@ S1–S3 are the pipeline's positive and negative controls: S1 shows it can detec
 | 75% | 0.023 |
 
 The gap shrinks as more regions are hidden, so the H3 quantity in S1 is −0.032, the opposite of H3's prediction; at 75% the planted effect is only just above 0.02. In R2 every M3 − M4 difference is at most 0.001 in R², far below the 0.01 threshold, so R2 is expected to be null.
+
+**Simulation results under protocol v2, Nov 27 (G2 rerun; the numbers on the talk's simulation slide).** Same design with the Q prior (κ\_Q = 1): 20 simulated flies of 1,900 frames, 3 hidden sets, 5 shuffles, 3.5 hours; G2 passed (results/simulations\_v2.json). S0: the log-likelihood is unchanged under rescaling or sign-flipping a hidden region (relative change 0), and M0 and M1 hidden-region r is exactly 0. S1 in R3: M3 − M4 is +0.031, +0.033 and +0.025 and M3 − M2 is +0.029, +0.029 and +0.024 at 25, 50 and 75% hidden, every one supported by the decision rule; absolute hidden r is low in this simulation (M3 0.08–0.10). The H3 quantity is −0.006, again opposite to H3. S1 in R2: M3 − M4 is at most +0.002 in R² at m = 30–1000, so the prior's wiring is not detectable in R2 even with a planted effect. S2: M3 − M4 +0.003 (significant, below 0.02) and M3 − M2 +0.000, so no false positive. S3: the matching permutation beats M3 by +0.007 and M3 − M2 is −0.003.
 
 **Real-data sanity checks (run once the tests pass, before any hypothesis test).**
 

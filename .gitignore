@@ -1,0 +1,4 @@
+# R3 tier B fit cache: ~230 MB, over GitHub's 100 MB file limit; kept on the run machine
+results/r3_tierB_v3/
+__pycache__/
+results/r3_tierB_v3_cellcount/

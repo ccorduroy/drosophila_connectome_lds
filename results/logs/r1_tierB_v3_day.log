@@ -1,0 +1,82 @@
+
+started 2026-12-02 19:35:37: run_r1_prod.py --npz data_processed/fly_ito36.npz --protocol v3 --by day --workers 14
+R1 tier B, protocol v3, leave-one-day-out: 10 folds; models M0 3, M1 6, M2 12, M3 24, M4 24, M5 24 configs (185 distinct fits per data set; dropped for rho >= 0.98: 0); shuffles 20; hidden sets 10 per fraction; tuning 30 it, final <= 300 it; workers 14
+  tuning (inner 3-fold CV): 5550 fits, 0 cached, 5550 to run
+    277/5550 done, 13.9 min elapsed, ~265 min left
+    554/5550 done, 27.4 min elapsed, ~247 min left
+    831/5550 done, 40.4 min elapsed, ~229 min left
+    1108/5550 done, 53.0 min elapsed, ~213 min left
+    1385/5550 done, 64.4 min elapsed, ~194 min left
+    1662/5550 done, 75.7 min elapsed, ~177 min left
+    1939/5550 done, 89.1 min elapsed, ~166 min left
+    2216/5550 done, 102.6 min elapsed, ~154 min left
+    2493/5550 done, 115.3 min elapsed, ~141 min left
+    2770/5550 done, 127.9 min elapsed, ~128 min left
+    3047/5550 done, 141.4 min elapsed, ~116 min left
+    3324/5550 done, 155.3 min elapsed, ~104 min left
+    3601/5550 done, 168.5 min elapsed, ~91 min left
+    3878/5550 done, 182.1 min elapsed, ~79 min left
+    4155/5550 done, 193.4 min elapsed, ~65 min left
+    4432/5550 done, 205.1 min elapsed, ~52 min left
+    4709/5550 done, 217.2 min elapsed, ~39 min left
+    4986/5550 done, 229.4 min elapsed, ~26 min left
+    5263/5550 done, 241.5 min elapsed, ~13 min left
+    5540/5550 done, 253.6 min elapsed, ~0 min left
+    5550/5550 done, 253.8 min elapsed, ~0 min left
+  final fits: 40 fits, 0 cached, 40 to run
+    2/40 done, 6.6 min elapsed, ~125 min left
+    4/40 done, 6.6 min elapsed, ~60 min left
+    6/40 done, 6.7 min elapsed, ~38 min left
+    8/40 done, 6.9 min elapsed, ~28 min left
+    10/40 done, 6.9 min elapsed, ~21 min left
+    12/40 done, 7.0 min elapsed, ~16 min left
+    14/40 done, 7.4 min elapsed, ~14 min left
+    16/40 done, 13.1 min elapsed, ~20 min left
+    18/40 done, 13.5 min elapsed, ~17 min left
+    20/40 done, 13.6 min elapsed, ~14 min left
+    22/40 done, 13.7 min elapsed, ~11 min left
+    24/40 done, 13.8 min elapsed, ~9 min left
+    26/40 done, 13.9 min elapsed, ~7 min left
+    28/40 done, 14.3 min elapsed, ~6 min left
+    30/40 done, 18.9 min elapsed, ~6 min left
+    32/40 done, 19.0 min elapsed, ~5 min left
+    34/40 done, 19.0 min elapsed, ~3 min left
+    36/40 done, 19.1 min elapsed, ~2 min left
+    38/40 done, 19.2 min elapsed, ~1 min left
+    40/40 done, 19.3 min elapsed, ~0 min left
+
+R1 results (complete), median over 20 flies:
+   T1 one-step R^2: M0 0.3495, M1 0.3483, M2 0.3483, M3 0.3483, M4 0.3483, M5 0.3483; baselines B1 -0.0189, B2 0.2738, B3 0.3405
+   held-out log-likelihood per entry: M0 -1.1099, M1 -1.1129, M2 -1.1129, M3 -1.1129, M4 -1.1129, M5 -1.1129
+   H6: T1 / noise ceiling (M3) median 0.646; ceiling median 0.537
+   T2 hidden r, 25% hidden at test: M0 0.6736, M1 0.6720, M2 0.6720, M3 0.6719, M4 0.6720, M5 0.6736; baselines B4 0.6681, B5 0.6774, B6 0.5844, B7 0.5606, B8 0.5642
+   T2 hidden r, 50% hidden at test: M0 0.6333, M1 0.6333, M2 0.6317, M3 0.6317, M4 0.6317, M5 0.6319; baselines B4 0.6224, B5 0.6329, B6 0.5564, B7 0.5332, B8 0.5360
+   T2 hidden r, 75% hidden at test: M0 0.5807, M1 0.5813, M2 0.5814, M3 0.5814, M4 0.5814, M5 0.5812; baselines B4 0.5676, B5 0.5837, B6 0.5257, B7 0.4920, B8 0.4973
+
+Secondary tests (uncorrected; H5 expects no prior effect), M3 minus each model:
+   T1               M3-M0: median +0.0000 [-0.0007, +0.0018], p 0.39, n 20; day-cluster CI [+0.0000, +0.0015]
+   T1               M3-M1: median +0.0000 [+0.0000, +0.0000], p 1, n 20; day-cluster CI [+0.0000, +0.0000]
+   T1               M3-M2: median +0.0000 [+0.0000, +0.0000], p 1, n 20; day-cluster CI [+0.0000, +0.0000]
+   T1               M3-M4: median +0.0000 [-0.0000, +0.0000], p 1, n 20; day-cluster CI [-0.0000, +0.0000]
+   T1               M3-M5: median +0.0000 [+0.0000, +0.0000], p 1, n 20; day-cluster CI [+0.0000, +0.0000]
+   T2_smooth|0.25   M3-M0: median +0.0000 [-0.0007, +0.0006], p 0.88, n 20; day-cluster CI [-0.0009, +0.0009]
+   T2_smooth|0.25   M3-M1: median +0.0000 [-0.0001, +0.0001], p 0.59, n 20; day-cluster CI [+0.0000, +0.0001]
+   T2_smooth|0.25   M3-M2: median +0.0000 [-0.0002, +0.0000], p 0.24, n 20; day-cluster CI [-0.0002, +0.0000]
+   T2_smooth|0.25   M3-M4: median -0.0000 [-0.0002, +0.0000], p 0.26, n 20; day-cluster CI [-0.0002, +0.0000]
+   T2_smooth|0.25   M3-M5: median -0.0002 [-0.0007, +0.0000], p 0.049, n 20; day-cluster CI [-0.0007, +0.0001]
+   T2_smooth|0.5    M3-M0: median +0.0000 [-0.0011, +0.0000], p 0.58, n 20; day-cluster CI [+0.0000, +0.0000]
+   T2_smooth|0.5    M3-M1: median +0.0000 [-0.0000, +0.0001], p 0.67, n 20; day-cluster CI [+0.0000, +0.0001]
+   T2_smooth|0.5    M3-M2: median +0.0000 [+0.0000, +0.0000], p 1, n 20; day-cluster CI [+0.0000, +0.0000]
+   T2_smooth|0.5    M3-M4: median +0.0000 [-0.0000, +0.0000], p 1, n 20; day-cluster CI [-0.0000, +0.0000]
+   T2_smooth|0.5    M3-M5: median -0.0001 [-0.0005, +0.0000], p 0.047, n 20; day-cluster CI [-0.0003, +0.0000]
+   T2_smooth|0.75   M3-M0: median +0.0000 [-0.0006, +0.0006], p 0.78, n 20; day-cluster CI [-0.0007, +0.0005]
+   T2_smooth|0.75   M3-M1: median +0.0000 [+0.0000, +0.0002], p 0.16, n 20; day-cluster CI [+0.0000, +0.0002]
+   T2_smooth|0.75   M3-M2: median +0.0000 [-0.0000, +0.0000], p 0.27, n 20; day-cluster CI [+0.0000, +0.0000]
+   T2_smooth|0.75   M3-M4: median +0.0000 [-0.0000, +0.0000], p 0.35, n 20; day-cluster CI [-0.0000, +0.0000]
+   T2_smooth|0.75   M3-M5: median +0.0000 [-0.0002, +0.0000], p 0.11, n 20; day-cluster CI [-0.0001, +0.0000]
+
+   final fits 40: 40 hit the 300-iteration cap; rho(A) max 0.906 (0 >= 1, shrunk)
+wall time this invocation 273.1 min
+results -> results/r1_tierB_v3_day.json
+
+exit 0 after 4.56 h at 2026-12-03 00:08:55

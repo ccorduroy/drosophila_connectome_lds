@@ -1,0 +1,84 @@
+
+started 2026-12-04 01:27:01: run_r3.py --npz data_processed/fly_ito36.npz --tier B --protocol v3 --matrix CellCount --models M3,M4 --cache results/r3_tierB_v3_cellcount/fits.jsonl --out results/r3_tierB_v3_cellcount.json --workers 15
+R3 tier B, protocol v3 (Q prior, kappa_Q = 1): 20 flies, fractions (0.25, 0.5, 0.75), hidden sets [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], shuffles [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], 3 validation folds; configs M3 21, M4 21 (dropped for rho >= 0.98: 6); tuning 30 it, final <= 300 it; workers 15
+Baselines B4-B8, hidden-region Pearson r, median over flies (3 s):
+   25% hidden: B4 0.668, B5 0.677, B6 0.588, B7 0.559, B8 0.564
+   50% hidden: B4 0.622, B5 0.633, B6 0.563, B7 0.532, B8 0.536
+   75% hidden: B4 0.568, B5 0.584, B6 0.534, B7 0.489, B8 0.497
+  stage A (M0 warm starts): 120 fits, 0 cached, 120 to run
+    6/120 done, 8.0 min elapsed, ~151 min left
+    12/120 done, 8.4 min elapsed, ~75 min left
+    18/120 done, 15.4 min elapsed, ~87 min left
+    24/120 done, 16.0 min elapsed, ~64 min left
+    30/120 done, 16.4 min elapsed, ~49 min left
+    36/120 done, 23.7 min elapsed, ~55 min left
+    42/120 done, 24.0 min elapsed, ~45 min left
+    48/120 done, 31.2 min elapsed, ~47 min left
+    54/120 done, 31.6 min elapsed, ~39 min left
+    60/120 done, 31.8 min elapsed, ~32 min left
+    66/120 done, 39.1 min elapsed, ~32 min left
+    72/120 done, 39.5 min elapsed, ~26 min left
+    78/120 done, 46.7 min elapsed, ~25 min left
+    84/120 done, 46.9 min elapsed, ~20 min left
+    90/120 done, 47.3 min elapsed, ~16 min left
+    96/120 done, 54.6 min elapsed, ~14 min left
+    102/120 done, 54.7 min elapsed, ~10 min left
+    108/120 done, 61.9 min elapsed, ~7 min left
+    114/120 done, 62.1 min elapsed, ~3 min left
+    120/120 done, 62.2 min elapsed, ~0 min left
+  stage B (tuning): 39690 fits, 0 cached, 39690 to run
+    1984/39690 done, 107.0 min elapsed, ~2034 min left
+    3968/39690 done, 212.0 min elapsed, ~1908 min left
+    5952/39690 done, 317.7 min elapsed, ~1801 min left
+    7936/39690 done, 422.7 min elapsed, ~1691 min left
+    9920/39690 done, 527.4 min elapsed, ~1583 min left
+    11904/39690 done, 633.5 min elapsed, ~1479 min left
+    13888/39690 done, 749.3 min elapsed, ~1392 min left
+    15872/39690 done, 861.8 min elapsed, ~1293 min left
+    17856/39690 done, 969.7 min elapsed, ~1186 min left
+    19840/39690 done, 1081.2 min elapsed, ~1082 min left
+    21824/39690 done, 1187.8 min elapsed, ~972 min left
+    23808/39690 done, 1294.3 min elapsed, ~863 min left
+    25792/39690 done, 1401.4 min elapsed, ~755 min left
+    27776/39690 done, 1503.1 min elapsed, ~645 min left
+    29760/39690 done, 1607.9 min elapsed, ~537 min left
+    31744/39690 done, 1711.0 min elapsed, ~428 min left
+    33728/39690 done, 1811.8 min elapsed, ~320 min left
+    35712/39690 done, 1913.6 min elapsed, ~213 min left
+    37696/39690 done, 2016.4 min elapsed, ~107 min left
+    39680/39690 done, 2122.2 min elapsed, ~1 min left
+    39690/39690 done, 2122.3 min elapsed, ~0 min left
+  stage C (final fits): 630 fits, 0 cached, 630 to run
+    31/630 done, 2.8 min elapsed, ~54 min left
+    62/630 done, 5.0 min elapsed, ~46 min left
+    93/630 done, 8.5 min elapsed, ~49 min left
+    124/630 done, 11.2 min elapsed, ~46 min left
+    155/630 done, 13.1 min elapsed, ~40 min left
+    186/630 done, 16.1 min elapsed, ~39 min left
+    217/630 done, 18.7 min elapsed, ~36 min left
+    248/630 done, 22.8 min elapsed, ~35 min left
+    279/630 done, 26.9 min elapsed, ~34 min left
+    310/630 done, 30.5 min elapsed, ~31 min left
+    341/630 done, 33.6 min elapsed, ~28 min left
+    372/630 done, 35.8 min elapsed, ~25 min left
+    403/630 done, 37.8 min elapsed, ~21 min left
+    434/630 done, 39.2 min elapsed, ~18 min left
+    465/630 done, 45.9 min elapsed, ~16 min left
+    496/630 done, 52.3 min elapsed, ~14 min left
+    527/630 done, 55.1 min elapsed, ~11 min left
+    558/630 done, 57.1 min elapsed, ~7 min left
+    589/630 done, 59.1 min elapsed, ~4 min left
+    620/630 done, 60.4 min elapsed, ~1 min left
+    630/630 done, 60.7 min elapsed, ~0 min left
+
+Hidden-region r (smoothed), median over flies [filtered in brackets]; tier B (protocol v3) = confirmatory:
+   25% hidden: M3 0.605 [0.602], M4 0.575 [0.574]
+   50% hidden: M3 0.575 [0.573], M4 0.544 [0.543]
+   75% hidden: M3 0.542 [0.541], M4 0.518 [0.513]
+   final fits: 630; rho(A) max 0.929 (0 >= 1, shrunk); 0 hit the 300-iteration cap
+   chosen configurations: 25%/set 0/M4: {'kappa': 10.0, 'd': 0.5, 'a_u': 0.25, 'a_w': 0.0}; 50%/set 0/M4: {'kappa': 10.0, 'd': 0.25, 'a_u': 0.25, 'a_w': 0.0}; 75%/set 0/M4: {'kappa': 10.0, 'd': 0.5, 'a_u': 0.25, 'a_w': 0.0}
+
+wall time this invocation 2245.5 min
+results -> results/r3_tierB_v3_cellcount.json
+
+exit 0 after 37.43 h at 2026-12-05 14:52:33

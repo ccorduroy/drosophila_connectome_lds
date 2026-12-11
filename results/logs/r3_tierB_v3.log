@@ -1,0 +1,142 @@
+
+started 2026-11-28 03:32:38: run_r3.py --npz data_processed/fly_ito36.npz --tier B --protocol v3 --reuse_from A,v3,results/r3_tierA_v3/fits.jsonl --workers 6
+R3 tier B, protocol v3 (Q prior, kappa_Q = 1): 20 flies, fractions (0.25, 0.5, 0.75), hidden sets [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], shuffles [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], 3 validation folds; configs M0 5, M1 20, M2 24, M3 22, M4 22, M5 21 (dropped for rho >= 0.98: 7); tuning 30 it, final <= 300 it; workers 6
+Baselines B4-B8, hidden-region Pearson r, median over flies (4 s):
+   25% hidden: B4 0.668, B5 0.677, B6 0.584, B7 0.561, B8 0.564
+   50% hidden: B4 0.622, B5 0.633, B6 0.556, B7 0.533, B8 0.536
+   75% hidden: B4 0.568, B5 0.584, B6 0.526, B7 0.492, B8 0.497
+  reused 8421 finished fits from results/r3_tierA_v3/fits.jsonl (tier A, protocol v3; matched by configuration value and shuffle id; 0 not applicable)
+  stage A (M0 warm starts): 120 fits, 60 cached, 60 to run
+    3/60 done, 4.3 min elapsed, ~81 min left
+    6/60 done, 4.5 min elapsed, ~40 min left
+    9/60 done, 8.5 min elapsed, ~48 min left
+    12/60 done, 8.7 min elapsed, ~35 min left
+    15/60 done, 12.9 min elapsed, ~39 min left
+    18/60 done, 13.2 min elapsed, ~31 min left
+    21/60 done, 17.3 min elapsed, ~32 min left
+    24/60 done, 17.5 min elapsed, ~26 min left
+    27/60 done, 21.5 min elapsed, ~26 min left
+    30/60 done, 21.7 min elapsed, ~22 min left
+    33/60 done, 25.7 min elapsed, ~21 min left
+    36/60 done, 26.0 min elapsed, ~17 min left
+    39/60 done, 30.0 min elapsed, ~16 min left
+    42/60 done, 30.1 min elapsed, ~13 min left
+    45/60 done, 34.2 min elapsed, ~11 min left
+    48/60 done, 34.4 min elapsed, ~9 min left
+    51/60 done, 38.2 min elapsed, ~7 min left
+    54/60 done, 38.4 min elapsed, ~4 min left
+    57/60 done, 41.9 min elapsed, ~2 min left
+    60/60 done, 42.0 min elapsed, ~0 min left
+  stage B (tuning): 47880 fits, 8145 cached, 39735 to run
+    1986/39735 done, 136.1 min elapsed, ~2588 min left
+    3972/39735 done, 259.1 min elapsed, ~2333 min left
+    5958/39735 done, 381.6 min elapsed, ~2163 min left
+    7944/39735 done, 503.8 min elapsed, ~2016 min left
+    9930/39735 done, 625.5 min elapsed, ~1877 min left
+    11916/39735 done, 748.6 min elapsed, ~1748 min left
+    13902/39735 done, 870.5 min elapsed, ~1618 min left
+    15888/39735 done, 995.1 min elapsed, ~1494 min left
+    17874/39735 done, 1125.9 min elapsed, ~1377 min left
+    19860/39735 done, 1259.9 min elapsed, ~1261 min left
+    21846/39735 done, 1389.7 min elapsed, ~1138 min left
+    23832/39735 done, 1522.0 min elapsed, ~1016 min left
+    25818/39735 done, 1642.0 min elapsed, ~885 min left
+    27804/39735 done, 1761.7 min elapsed, ~756 min left
+    29790/39735 done, 1883.5 min elapsed, ~629 min left
+    31776/39735 done, 2003.2 min elapsed, ~502 min left
+    33762/39735 done, 2121.4 min elapsed, ~375 min left
+    35748/39735 done, 2247.8 min elapsed, ~251 min left
+    37734/39735 done, 2365.8 min elapsed, ~125 min left
+    39720/39735 done, 2497.9 min elapsed, ~1 min left
+    39735/39735 done, 2498.9 min elapsed, ~0 min left
+  stage C (final fits): 750 fits, 130 cached, 620 to run
+    31/620 done, 3.1 min elapsed, ~58 min left
+    62/620 done, 6.2 min elapsed, ~56 min left
+    93/620 done, 9.5 min elapsed, ~54 min left
+    124/620 done, 12.8 min elapsed, ~51 min left
+    155/620 done, 15.5 min elapsed, ~46 min left
+    186/620 done, 20.2 min elapsed, ~47 min left
+    217/620 done, 25.0 min elapsed, ~46 min left
+    248/620 done, 29.8 min elapsed, ~45 min left
+    279/620 done, 34.7 min elapsed, ~42 min left
+    310/620 done, 39.9 min elapsed, ~40 min left
+    341/620 done, 42.8 min elapsed, ~35 min left
+    372/620 done, 46.4 min elapsed, ~31 min left
+    403/620 done, 49.9 min elapsed, ~27 min left
+    434/620 done, 53.3 min elapsed, ~23 min left
+    465/620 done, 61.6 min elapsed, ~21 min left
+    496/620 done, 66.4 min elapsed, ~17 min left
+    527/620 done, 70.9 min elapsed, ~13 min left
+    558/620 done, 74.2 min elapsed, ~8 min left
+    589/620 done, 77.3 min elapsed, ~4 min left
+    620/620 done, 80.1 min elapsed, ~0 min left
+
+Hidden-region r (smoothed), median over flies [filtered in brackets]; tier B (protocol v3) = confirmatory:
+   25% hidden: M0 0.000 [0.000], M1 -0.029 [-0.046], M2 0.577 [0.576], M3 0.600 [0.596], M4 0.575 [0.574], M5 0.616 [0.612]
+   50% hidden: M0 0.000 [0.000], M1 -0.007 [-0.019], M2 0.547 [0.546], M3 0.570 [0.569], M4 0.545 [0.544], M5 0.587 [0.582]
+   75% hidden: M0 0.000 [0.000], M1 0.002 [0.003], M2 0.519 [0.514], M3 0.535 [0.535], M4 0.518 [0.513], M5 0.554 [0.550]
+   final fits: 750; rho(A) max 0.953 (0 >= 1, shrunk); 21 hit the 300-iteration cap
+   chosen configurations: 25%/set 0/M1: {'kappa': 0.01, 'd': 0.9}; 25%/set 0/M2: {'kappa': 1.0, 'd': 0.9, 'a_u': 0.0}; 25%/set 0/M3: {'kappa': 1.0, 'd': 0.0, 'a_u': 0.5, 'a_w': 4.0}; 25%/set 0/M4: {'kappa': 10.0, 'd': 0.5, 'a_u': 0.25, 'a_w': 0.0}; 25%/set 0/M5: {'kappa': 1.0, 'd': 0.25, 'a_u': 0.25, 'a_w': 2.0}; 50%/set 0/M1: {'kappa': 0.01, 'd': 0.0}; 50%/set 0/M2: {'kappa': 1.0, 'd': 0.75, 'a_u': 0.0}; 50%/set 0/M3: {'kappa': 1.0, 'd': 0.75, 'a_u': 0.0, 'a_w': 1.0}; 50%/set 0/M4: {'kappa': 10.0, 'd': 0.5, 'a_u': 0.25, 'a_w': 0.0}; 50%/set 0/M5: {'kappa': 1.0, 'd': 0.25, 'a_u': 0.25, 'a_w': 2.0}; 75%/set 0/M1: {'kappa': 0.01, 'd': 0.0}; 75%/set 0/M2: {'kappa': 1.0, 'd': 0.9, 'a_u': 0.0}; 75%/set 0/M3: {'kappa': 1.0, 'd': 0.75, 'a_u': 0.0, 'a_w': 1.0}; 75%/set 0/M4: {'kappa': 10.0, 'd': 0.5, 'a_u': 0.25, 'a_w': 0.0}; 75%/set 0/M5: {'kappa': 1.0, 'd': 0.75, 'a_u': 0.0, 'a_w': 1.0}
+
+Hidden-set summary (median over flies of the paired difference, per set; sign count over sets):
+   25% hidden:
+      set 0: M3-M1 +0.574  M3-M4 +0.033  M3-M2 +0.032  M3-M5 -0.016
+      set 1: M3-M1 +0.698  M3-M4 +0.032  M3-M2 +0.031  M3-M5 -0.021
+      set 2: M3-M1 +0.741  M3-M4 +0.023  M3-M2 +0.023  M3-M5 -0.025
+      set 3: M3-M1 +0.594  M3-M4 +0.028  M3-M2 +0.027  M3-M5 -0.006
+      set 4: M3-M1 +0.613  M3-M4 +0.025  M3-M2 +0.024  M3-M5 -0.024
+      set 5: M3-M1 +0.627  M3-M4 +0.029  M3-M2 +0.029  M3-M5 -0.008
+      set 6: M3-M1 +0.504  M3-M4 +0.026  M3-M2 +0.030  M3-M5 -0.034
+      set 7: M3-M1 +0.446  M3-M4 +0.036  M3-M2 +0.034  M3-M5 -0.026
+      set 8: M3-M1 +0.721  M3-M4 +0.032  M3-M2 +0.031  M3-M5 -0.011
+      set 9: M3-M1 +0.680  M3-M4 +0.023  M3-M2 +0.024  M3-M5 -0.014
+      over sets: M3-M1 positive in 10/10 (median +0.620, sign test p 0.002); M3-M4 positive in 10/10 (median +0.028, sign test p 0.002); M3-M2 positive in 10/10 (median +0.029, sign test p 0.002); M3-M5 positive in 0/10 (median -0.019, sign test p 0.002)
+   50% hidden:
+      set 0: M3-M1 +0.554  M3-M4 +0.025  M3-M2 +0.023  M3-M5 -0.020
+      set 1: M3-M1 +0.599  M3-M4 +0.024  M3-M2 +0.023  M3-M5 -0.009
+      set 2: M3-M1 +0.583  M3-M4 +0.033  M3-M2 +0.032  M3-M5 -0.016
+      set 3: M3-M1 +0.603  M3-M4 +0.034  M3-M2 +0.033  M3-M5 -0.008
+      set 4: M3-M1 +0.535  M3-M4 +0.025  M3-M2 +0.025  M3-M5 -0.011
+      set 5: M3-M1 +0.586  M3-M4 +0.028  M3-M2 +0.028  M3-M5 -0.028
+      set 6: M3-M1 +0.531  M3-M4 +0.022  M3-M2 +0.022  M3-M5 -0.010
+      set 7: M3-M1 +0.644  M3-M4 +0.028  M3-M2 +0.026  M3-M5 -0.011
+      set 8: M3-M1 +0.548  M3-M4 +0.023  M3-M2 +0.022  M3-M5 -0.015
+      set 9: M3-M1 +0.510  M3-M4 +0.019  M3-M2 +0.022  M3-M5 -0.015
+      over sets: M3-M1 positive in 10/10 (median +0.569, sign test p 0.002); M3-M4 positive in 10/10 (median +0.025, sign test p 0.002); M3-M2 positive in 10/10 (median +0.024, sign test p 0.002); M3-M5 positive in 0/10 (median -0.013, sign test p 0.002)
+   75% hidden:
+      set 0: M3-M1 +0.535  M3-M4 +0.015  M3-M2 +0.015  M3-M5 -0.014
+      set 1: M3-M1 +0.557  M3-M4 +0.023  M3-M2 +0.020  M3-M5 -0.000
+      set 2: M3-M1 +0.529  M3-M4 +0.020  M3-M2 +0.023  M3-M5 -0.007
+      set 3: M3-M1 +0.491  M3-M4 +0.019  M3-M2 +0.017  M3-M5 -0.003
+      set 4: M3-M1 +0.530  M3-M4 +0.014  M3-M2 +0.015  M3-M5 -0.006
+      set 5: M3-M1 +0.508  M3-M4 +0.012  M3-M2 +0.015  M3-M5 -0.004
+      set 6: M3-M1 +0.580  M3-M4 +0.020  M3-M2 +0.021  M3-M5 -0.015
+      set 7: M3-M1 +0.526  M3-M4 +0.014  M3-M2 +0.013  M3-M5 -0.012
+      set 8: M3-M1 +0.501  M3-M4 +0.022  M3-M2 +0.022  M3-M5 -0.016
+      set 9: M3-M1 +0.535  M3-M4 +0.020  M3-M2 +0.017  M3-M5 -0.007
+      over sets: M3-M1 positive in 10/10 (median +0.530, sign test p 0.002); M3-M4 positive in 10/10 (median +0.020, sign test p 0.002); M3-M2 positive in 10/10 (median +0.017, sign test p 0.002); M3-M5 positive in 0/10 (median -0.007, sign test p 0.002)
+      (with 10 sets the smallest possible two-sided sign-test p is 0.001953)
+
+Primary family (Holm over 7; supported = Holm p < 0.05, median >= 0.02, 95% CI > 0):
+   H1 25%           p 1.9e-06, Holm 1.3e-05 -> SUPPORTED   (M3-M1: median +0.6330 [+0.5835, +0.6622])
+   H2 25%           p 1.9e-06, Holm 1.3e-05 -> SUPPORTED   (M3-M4: median +0.0294 [+0.0270, +0.0343]; M3-M2: median +0.0295 [+0.0263, +0.0336])
+   H1 50%           p 1.9e-06, Holm 1.3e-05 -> SUPPORTED   (M3-M1: median +0.5775 [+0.5368, +0.5987])
+   H2 50%           p 1.9e-06, Holm 1.3e-05 -> SUPPORTED   (M3-M4: median +0.0261 [+0.0238, +0.0285]; M3-M2: median +0.0252 [+0.0235, +0.0282])
+   H1 75%           p 1.9e-06, Holm 1.3e-05 -> SUPPORTED   (M3-M1: median +0.5333 [+0.4934, +0.5623])
+   H2 75%           p 1.9e-06, Holm 1.3e-05 -> not supported   (M3-M4: median +0.0188 [+0.0167, +0.0206]; M3-M2: median +0.0181 [+0.0161, +0.0202])
+   H3 (75% - 25%)   p 1.9e-06, Holm 1.3e-05 -> not supported   (gap75-gap25: median -0.0109 [-0.0145, -0.0092])
+   secondary: M3 - M5 25% (uncorrected): p 1.9e-06   (M3-M5: median -0.0188 [-0.0276, -0.0139])
+   secondary: M3 - M5 50% (uncorrected): p 3.8e-06   (M3-M5: median -0.0132 [-0.0205, -0.0101])
+   secondary: M3 - M5 75% (uncorrected): p 0.0012   (M3-M5: median -0.0087 [-0.0143, -0.0039])
+   notes: G2 simulations (v3, results/simulations_v2.json): S1 found the H3 quantity -0.006 under a planted connectome effect (opposite sign to H3); S2 showed M4 tuning noise can favour H2 by about 0.003 with no connectome effect.
+   25%: rank of real wiring among 21 (1 = best; ties counted in its favour), median over flies 1; best in 20/20 flies
+   50%: rank of real wiring among 21 (1 = best; ties counted in its favour), median over flies 1; best in 20/20 flies
+   75%: rank of real wiring among 21 (1 = best; ties counted in its favour), median over flies 1; best in 20/20 flies
+   Kalman vs baselines (median over flies of M3 - B): 25%: B6 +0.019, B7 +0.037, B8 +0.035; 50%: B6 +0.018, B7 +0.038, B8 +0.035; 75%: B6 +0.020, B7 +0.038, B8 +0.034
+   amendment 4 -- H2 is interpreted only if M3 reaches B6: 25%: yes; 50%: yes; 75%: yes
+   H1 against B8 (uniform average): 25%: median +0.035 [+0.034, +0.042]; 50%: median +0.035 [+0.034, +0.039]; 75%: median +0.034 [+0.032, +0.038]
+
+wall time this invocation 2621.6 min
+results -> results/r3_tierB_v3.json
+
+exit 0 after 43.70 h at 2026-11-29 23:14:26
