@@ -1,7 +1,5 @@
 # Protocol and Model Spec: Connectome Prior for a Drosophila LDS
 
-EE 675 project · Nov 22, 2026 · @Caitlin
-
 ## 1. Purpose and scope
 
 This document fixes the model, data splits, metrics and statistics before any Kalman/EM code runs on real data, so that no result can steer a later choice. Anything not fixed here is listed in section 16 as an open decision and must be settled before coding.
