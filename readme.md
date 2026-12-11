@@ -56,76 +56,62 @@ Hyperparameters are tuned only on data that never include the scored fly or hidd
 
 ## Reproducing
 
-Python 3.11+ with numpy, scipy, pandas, numba, matplotlib (`.venv` on the run PCs). Windows or Linux.
+Python 3.11+ with numpy, scipy, pandas, numba, nibabel and matplotlib.
 
 ```
-python build_dataset.py                 # data_raw/ -> data_processed/fly_ito36.npz (frozen; hashed)
-python build_distances.py               # -> data_processed/centroids_ito36.npz (frozen; hashed)
-python integrity.py --check             # seeds.json and hashes.sha256 must verify before any run
-python test_kalman.py && python test_em.py
-python simulate.py --workers 16         # gate G2: simulation checks S0-S3 -> results/simulations_v2.json
-python run_r3.py --tier B --protocol v3 --workers 6     # R3 confirmatory (~44 h on 6 workers)
-python run_r1_prod.py --protocol v3 --workers 6         # R1 (~12 h); add --by day for the day-out run
-python run_r2.py --protocol v3 --workers 6              # R2 (~3 h)
-python make_report_tables.py            # CSV tables, sensitivity re-scoring, summary.json (no fitting)
-python make_talk_figures.py; python make_report_figures.py
+python build_dataset.py        # data_raw/ -> data_processed/fly_ito36.npz
+python build_distances.py      # -> data_processed/centroids_ito36.npz
+python integrity.py            # seeds.json matches its rules and every file in hashes.sha256 is unchanged
+python test_kalman.py
+python test_em.py
+python simulate.py             # simulation checks S0-S3 -> results/simulations_v2.json
+python run_r3.py               # R3 (about 44 h on 6 workers)
+python run_r3.py --matrix CellCount
+python run_r1.py               # R1 (about 12 h); --by day for the leave-one-day-out run
+python run_r2.py               # R2 (about 3 h)
+python make_report_tables.py   # results/report/
+python make_paper_figures.py   # figures/paper/
 ```
 
-Every harness checkpoints to a `fits.jsonl` cache, so rerunning a command resumes it, and `--report_only`
-rebuilds a result from its cache. `launch/` keeps the scripts that started each long run (see
-`launch/README.md`). The R3 tier B cache (`results/r3_tierB_v3/fits.jsonl`, about 230 MB) and the A4 cache
-(`results/r3_tierB_v3_cellcount/fits.jsonl`, 188 MB) are over GitHub's file limit and kept outside git;
-everything else is committed.
+The run scripts take `--workers N` and save every finished fit to a `fits.jsonl` cache, so a rerun picks
+up where it stopped; `--report_only` rebuilds the results file from the cache without fitting. The R3 caches
+(`results/r3_tierB_v3/fits.jsonl`, about 230 MB, and `results/r3_tierB_v3_cellcount/fits.jsonl`, 188 MB)
+are over GitHub's file limit and kept outside git.
 
 ## Files
 
 | File | What it does |
 |---|---|
-| `build_dataset.py` | Cleans Turner et al.'s per-fly Ito responses and structural tables into `fly_ito36.npz` |
-| `build_distances.py` | Region centroids from the atlas mask; distances for M5 |
-| `kalman.py` | Kalman filter and RTS smoother (steady-state, numba), segment restarts, missing entries |
-| `em.py` | EM with the matrix-normal A prior and inverse-Wishart Q prior; hidden-region scoring |
-| `prior.py` | Prior construction: wiring W~, uniform U, A0, shuffles, distance wiring, grids |
-| `integrity.py` | `seeds.json` (hidden sets, folds, shuffles, search configurations, protocol amendments), file hashes |
-| `simulate.py` | Gate G2 simulations S0-S3 and the shared paired statistics (Wilcoxon, HL, bootstrap) |
-| `run_r3.py` | R3 harness: baselines B4-B8, staged tuning and final fits, primary family; `--matrix`, `--models` for A4 |
-| `tierb.py`, `run_r1_prod.py`, `run_r2.py` | R1 and R2 harnesses on the coarse grid |
-| `run_r1.py` | Phase 4 (gate G3): first real fits, M0 in R1 |
-| `analysis_demo.py` | Pre-registration exploratory checks (SC-FC, ridge VAR); not evidence for any hypothesis |
-| `make_report_tables.py` | Report CSVs, filtered-vs-smoothed and drop-fly analyses, `summary.json` |
-| `make_talk_figures.py`, `make_report_figures.py` | Figures (talk F2-F4; report F5) |
-| `test_kalman.py`, `test_em.py` | Unit tests U1-U9 (spec section 13) |
+| `build_dataset.py` | Cleans Turner et al.'s per-fly responses and structural matrices into `fly_ito36.npz` |
+| `build_distances.py` | Region centroids from the atlas, and the distances M5 uses |
+| `kalman.py` | Kalman filter and RTS smoother, with missing entries and a steady-state shortcut |
+| `em.py` | EM with the matrix-normal prior on A and the inverse-Wishart prior on Q; scoring |
+| `prior.py` | Prior means A0 for M0-M5, and the Q target for hidden regions |
+| `integrity.py` | The rules behind `seeds.json`, the settings of the reported runs, and the hash check |
+| `stats.py` | Paired Wilcoxon, Hodges-Lehmann, bootstrap intervals, Holm, the decision rule |
+| `harness.py` | Fit cache and job runner shared by the run scripts; the coarse grid for R1 and R2 |
+| `simulate.py` | Simulation checks S0-S3 |
+| `run_r3.py`, `run_r1.py`, `run_r2.py` | The three regimes |
+| `make_report_tables.py`, `make_paper_figures.py` | Tables and figures from the results |
+| `test_kalman.py`, `test_em.py` | Unit tests |
+| `analysis_demo.py` | Exploratory checks done before the protocol was fixed (SC-FC, ridge VAR baselines) |
+
+The `protocol-v2` branch has the code exactly as it ran, including the earlier protocol versions,
+smoke-test options and launch scripts.
 
 ## Results files
 
 | File | Content |
 |---|---|
 | `results/simulations_v2.json` | G2 under protocol v2: S0 gauge, S1 planted effect detected, S2 no false positive, S3 matched shuffle |
-| `results/r3_tierA_v3.json` | Tier A' (preliminary; the talk numbers) |
+| `results/r3_tierA.json`, `results/r3_tierA_v3.json` | Preliminary runs (5 hidden sets) before and after the Q prior was added; the talk numbers |
 | `results/r3_tierB_v3.json` | **R3 tier B, confirmatory**: per-fly smoothed and filtered r, tests, hidden-set summary, diagnostics |
 | `results/r1_tierB_v3.json`, `r1_tierB_v3_day.json` | R1 leave-one-fly-out and leave-one-day-out |
 | `results/r2_tierB_v3.json` | R2 learning curve |
 | `results/r3_tierB_v3_cellcount.json` | A4 sensitivity (CellCount): M3 and M4 refitted; its 188 MB cache is not in git |
 | `results/report/*.csv` | One row per fly x model x regime x fraction (or m) x metric; `tests.csv` lists every comparison |
-| `results/logs/` | Run logs and `tierB_status.txt` (wall times) |
-
-## For the 10-page report
-
-Page budget from spec section 15, with what each part draws on:
-
-| Part | Pages | Sources |
-|---|---|---|
-| Abstract, introduction | 1.0 | Headline table above |
-| Related work | 0.5 | Turner et al. 2021; hemibrain; one qualitative sentence on Li et al. (spec decision 8) |
-| Dataset and connectome | 0.75 | spec section 3; `build_dataset.py`; multiplicity bias and left/right imbalance (section 14) |
-| Model, prior and EM | 1.75 | spec sections 4-9; F1 schematic (to draw) |
-| Protocol | 1.0 | spec sections 10-11; regimes, hidden sets, nested tuning, Holm family; protocol v2/v3 amendments |
-| Results (4 figures, 1 table) | 3.0 | F2 `figures/talk_F2_sim_checks.png`; F3 `talk_F3_hidden_r_tierB.png`; F4 `talk_F4_paired_tierB.png`; F5 `report_F5_learning_curve.png`; table from `results/report/tests.csv` (R1 null as one row) |
-| Discussion and limitations | 1.0 | distance beats wiring; H3 sign; remaining grid edges (kappa 10, a_w 4); transductive R3; sensitivity table |
-| References | 0.5 | |
-
-Still to do before writing: F1 schematic; re-render F2-F4 at page width (they are slide-sized); the per-region
-r versus wiring figure (the R3 tier B cache is now on both PCs, so it can be drawn).
+| `results/logs/` | Run logs and wall times |
+| `figures/paper/` | Paper figures (`make_paper_figures.py`) |
 
 ## Data
 
