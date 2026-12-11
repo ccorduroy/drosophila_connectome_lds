@@ -1,20 +1,17 @@
 """
-Figures for the EE 675 paper, drawn only from committed results and the frozen dataset (no fitting).
+Paper figures, drawn from the committed results and the dataset (no fitting) -> figures/paper/
 
-  figures/paper/fig1_data_design.png            data, R3 design, connectome, structure vs FC
-  figures/paper/fig2_simulation_checks.png      gate G2 (S1-S3), protocol v2
-  figures/paper/fig3_r3_hidden_r.png            R3 tier B: hidden-region r vs fraction hidden (H1, H2)
-  figures/paper/fig4_r3_paired_differences.png  R3 tier B: per-fly and per-hidden-set paired differences
-  figures/paper/fig5_protocol_evolution.png     tier A (v1) -> tier A' (v3) -> tier B: why the Q prior was added
-  figures/paper/fig7_r1_r2_prediction.png       R1 null and R2 learning curve (H4, H5)
-  figures/paper/fig6_per_region.png             per-region reconstruction vs wiring; M3-M4, M3-M5 per region
-  figures/paper/figA1_sensitivity.png           filtered, drop-fly and CellCount sensitivity
-  figures/paper/figA2_hyperparameters.png       tuned hyperparameters and grid edges
+  fig1  data, the R3 design, the connectome, structure vs functional connectivity
+  fig2  simulation checks S1-S3
+  fig3  R3 hidden-region r against fraction hidden (H1, H2)
+  fig4  R3 per-fly and per-hidden-set paired differences
+  fig5  how the results moved from the first preliminary run to the final one (why the Q prior was added)
+  fig6  per-region reconstruction against wiring; needs the R3 fit cache results/r3_tierB_v3/fits.jsonl
+  fig7  R1 and the R2 learning curve (H4, H5)
+  figA1 filtered, drop-fly and CellCount sensitivity
+  figA2 tuned hyperparameters and grid edges
 
-Fig. 7 reads the R3 tier B fit cache results/r3_tierB_v3/fits.jsonl (about 230 MB, not in git).
 Sized for a 7.2 in page width at 9/8/7 pt.
-
-Usage: python make_paper_figures.py
 """
 import collections
 import json
@@ -275,8 +272,8 @@ def fig5(rA, rA3, rB):
     save(fig, 'fig5_protocol_evolution.png')
 
 
-# ---------- Figure 6 ----------
-def fig6(r1, r2):
+# ---------- Figure 7: R1 and R2 ----------
+def fig_r1_r2(r1, r2):
     T1, nc = r1['scores']['T1'], r1['noise_ceiling']
     fl = sorted(nc); ms = r2['m_values']
     med2 = lambda k: [np.median(list(r2['scores'][f'{m}|{k}'].values())) for m in ms]
@@ -320,7 +317,7 @@ def fig6(r1, r2):
     save(fig, 'fig7_r1_r2_prediction.png')
 
 
-# ---------- Figure 7 (needs the tier B fit cache) ----------
+# ---------- Figure 6: per region (needs the R3 fit cache) ----------
 def per_region_table(rB, seeds, cache):
     """Per-region smoothed r of each final R3 tier B fit, matched to the chosen configuration."""
     def same(a, b):
@@ -350,7 +347,7 @@ def per_region_table(rB, seeds, cache):
     return pd.DataFrame(rows)
 
 
-def fig7(pr, seeds, W, fc, reg):
+def fig_per_region(pr, seeds, W, fc, reg):
     n = len(reg)
     pr = pr.assign(z=np.arctanh(np.clip(pr.r, -0.999, 0.999)))
     g = pr.groupby(['frac', 'set', 'region', 'fly', 'model']).z.mean().unstack('model').reset_index()
@@ -501,15 +498,15 @@ if __name__ == '__main__':
     fig3(rB)
     fig4(rB, tc)
     fig5(load('results/r3_tierA.json'), load('results/r3_tierA_v3.json'), rB)
-    fig6(load('results/r1_tierB_v3.json'), load('results/r2_tierB_v3.json'))
+    fig_r1_r2(load('results/r1_tierB_v3.json'), load('results/r2_tierB_v3.json'))
     cache = Path('results/r3_tierB_v3/fits.jsonl')
     if cache.exists():
         pr = per_region_table(rB, seeds, cache)
-        agg = fig7(pr, seeds, W, fc, reg)
+        agg = fig_per_region(pr, seeds, W, fc, reg)
         agg.to_csv('results/report/r3_per_region.csv', index=False)
         print('  wrote results/report/r3_per_region.csv')
     else:
-        print('  skipped fig7: results/r3_tierB_v3/fits.jsonl not found')
+        print('  skipped fig6: results/r3_tierB_v3/fits.jsonl not found')
     figA1(tc, pd.read_csv('results/report/filtered_vs_smoothed.csv'), pd.read_csv('results/report/dropfly.csv'),
           pd.read_csv('results/report/cellcount.csv'))
     figA2(rB)

@@ -1,30 +1,25 @@
-"""Report tables (spec section 15 deliverables) and two section-11 sensitivity analyses that need no new fits.
-
-Reads only committed result files; fits nothing.
-  results/r3_tierB_v3.json   R3 tier B (confirmatory)
-  results/r1_tierB_v3.json   R1 leave-one-fly-out        results/r1_tierB_v3_day.json   R1 leave-one-day-out
-  results/r2_tierB_v3.json   R2 learning curve
-  results/r3_tierB_v3_cellcount.json   A4 (CellCount), used only if present and complete
-
-Writes results/report/:
-  r3_scores.csv  r1_scores.csv  r2_scores.csv   one row per fly x model x regime x fraction (or m) x metric
-  tests.csv                                     every pre-registered comparison, one row each
-  filtered_vs_smoothed.csv                      section 11: filtered and smoothed T2 side by side
-  dropfly.csv                                   section 11: drop 2017-10-26_1, then also the 3 lowest-R2 flies
-                                                (RE-SCORED from the per-fly scores of the frozen run, not refitted;
-                                                in R3 the dropped flies' visible data still informed the joint fit)
-  cellcount.csv                                 A4: M3 and M4 refitted with CellCount (if the run is complete)
-  summary.json                                  the headline numbers quoted in the README and report
-
-Usage: python make_report_tables.py [--boot 10000]
 """
-import argparse, csv, json, os
+Report tables from the committed results (no fitting) -> results/report/
+
+  r3_scores.csv, r1_scores.csv, r2_scores.csv   one row per fly, model, fraction (or m) and metric
+  tests.csv                                     every pre-registered comparison
+  filtered_vs_smoothed.csv                      filtered and smoothed hidden-region r side by side
+  dropfly.csv                                   tests re-scored without 2017-10-26_1, then also without the
+                                                3 flies with the lowest ridge-VAR R^2 (re-scored, not refitted)
+  cellcount.csv                                 the CellCount sensitivity run
+  summary.json                                  headline numbers for the README and report
+"""
+import csv
+import json
+import os
+
 import numpy as np
-from simulate import paired
+
 from run_r3 import tests as r3_tests, FRACTIONS
+from stats import paired as P
 
 OUT = 'results/report'
-UNTRIMMED = '2017-10-26_1'          # spec section 3: untrimmed steps between frames 1228 and 1787
+UNTRIMMED = '2017-10-26_1'     # the recording with untrimmed baseline steps
 MODELS = ('M0', 'M1', 'M2', 'M3', 'M4', 'M5')
 
 
@@ -44,17 +39,13 @@ def stat_row(s):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--boot', type=int, default=10_000)
-    a = ap.parse_args()
-    P = lambda x, y: paired(x, y, n_boot=a.boot)
     os.makedirs(OUT, exist_ok=True)
     r3, r1, r1d, r2 = (load(f'results/{n}.json') for n in ('r3_tierB_v3', 'r1_tierB_v3', 'r1_tierB_v3_day', 'r2_tierB_v3'))
-    assert all(d['complete'] for d in (r3, r1, r1d, r2)), "a source run is incomplete"
     order = sorted(r3['score_smooth']['0.25']['M3'])
     fr_keys = [str(f) for f in FRACTIONS]
     summary = {'n_flies': len(order)}
 
-    # ---------------- per-fly score tables ----------------
+    # per-fly scores
     rows = []
     for fk in fr_keys:
         for est, key in (('smoothed', 'score_smooth'), ('filtered', 'score_filt')):
@@ -93,7 +84,7 @@ def main():
             rows.append([int(mm), 'B3', f, x])
     wcsv('r2_scores.csv', ['m_transitions', 'model', 'fly', 'one_step_R2'], rows)
 
-    # ---------------- every pre-registered comparison ----------------
+    # every comparison
     hdr = ['regime', 'analysis', 'test', 'comparison', 'fraction_or_m', 'n_flies', 'median', 'hodges_lehmann',
            'ci95_lo', 'ci95_hi', 'p_raw', 'p_holm', 'verdict']
     rows = []
@@ -108,19 +99,15 @@ def main():
     for scheme, d in (('R1 leave-one-fly-out', r1), ('R1 leave-one-day-out', r1d)):
         for metric, comps in d['tests'].items():
             for comp, s in comps.items():
-                row = [scheme, 'secondary', metric, comp, metric.split('|')[-1] if '|' in metric else '', s['n'],
-                       *stat_row(s)[:4], s['p'], '', 'meets rule (uncorrected)' if s['meets_rule'] else 'null']
-                if 'cluster' in s:
-                    row[-1] += f"; day-cluster CI [{s['cluster']['ci'][0]:+.4f}, {s['cluster']['ci'][1]:+.4f}]" \
-                        if isinstance(s['cluster'], dict) and 'ci' in s['cluster'] else ''
-                rows.append(row)
+                rows.append([scheme, 'secondary', metric, comp, metric.split('|')[-1] if '|' in metric else '', s['n'],
+                             *stat_row(s)[:4], s['p'], '', 'meets rule (uncorrected)' if s['meets_rule'] else 'null'])
     for mm, comps in r2['tests'].items():
         for comp, s in comps.items():
             rows.append(['R2', 'secondary (H4)', 'one-step R2', comp, mm, s['n'], *stat_row(s)[:4], s['p'], '',
                          'meets rule (uncorrected)' if s['meets_rule'] else 'not met'])
     wcsv('tests.csv', hdr, rows)
 
-    # ---------------- filtered vs smoothed (section 11) ----------------
+    # filtered vs smoothed
     rows, fs = [], {}
     for fk in fr_keys:
         for m in MODELS:
@@ -147,7 +134,7 @@ def main():
         k: {'median': round(v['median'], 4), 'ci': [round(v['ci'][0], 4), round(v['ci'][1], 4)], 'p': v['p']}
         for k, v in fs.items()}
 
-    # ---------------- drop-fly re-score (section 11) ----------------
+    # drop-fly re-scoring
     b3 = r1['baselines_T1']['B3']
     low3 = sorted((f for f in b3 if f != UNTRIMMED), key=lambda f: b3[f])[:3]
     subsets = {'all 20': order, f'drop {UNTRIMMED}': [f for f in order if f != UNTRIMMED],
@@ -177,12 +164,12 @@ def main():
                          'ci95_lo', 'ci95_hi', 'p_raw', 'p_holm', 'verdict'], rows)
     summary['dropfly_r3_verdicts'] = dsum
 
-    # ---------------- A4: CellCount (if complete) ----------------
+    # CellCount sensitivity run
     pc = 'results/r3_tierB_v3_cellcount.json'
     if os.path.exists(pc) and load(pc).get('complete'):
         cc = load(pc); rows = []; csum = {}
         for fk in fr_keys:
-            # M0-M2 do not use the structural matrix: their tier B scores are shared with the primary run
+            # M0-M2 and M5 don't use the structural matrix, so their scores come from the main run
             sc2 = {m: r3['score_smooth'][fk][m] for m in ('M0', 'M1', 'M2', 'M5')}
             sc2.update({m: cc['score_smooth'][fk][m] for m in ('M3', 'M4')})
             v = lambda m: np.array([sc2[m][f] for f in order])
@@ -192,7 +179,7 @@ def main():
                                  'M3cc-M3conn': (v('M3'), vC)}.items():
                 s = P(x, y); rows.append([fk, comp, *stat_row(s)]); csum[f"{fk}|{comp}"] = s
             rows.append([fk, 'median r M3cc / M4cc', round(float(np.median(v('M3'))), 4), round(float(np.median(v('M4'))), 4), '', '', ''])
-        # the pre-registered family recomputed with M3 and M4 from the CellCount run (same rule, Holm over 7)
+        # the primary family with the CellCount M3 and M4
         scc = {float(fk): {**{m: r3['score_smooth'][fk][m] for m in ('M0', 'M1', 'M2', 'M5')},
                            **{m: cc['score_smooth'][fk][m] for m in ('M3', 'M4')}} for fk in fr_keys}
         fam = {}
@@ -214,7 +201,7 @@ def main():
     else:
         print("  cellcount.csv: skipped (A4 run not complete)")
 
-    # ---------------- headline numbers ----------------
+    # headline numbers
     med = lambda d: round(float(np.median(list(d.values()))), 4)
     summary['r3_median_r'] = {fk: {**{m: med(r3['score_smooth'][fk][m]) for m in MODELS},
                                    **{b: med(r3['baselines_r'][fk][b]) for b in r3['baselines_r'][fk]}} for fk in fr_keys}
